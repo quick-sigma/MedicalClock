@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MedicalClock</string>
+    <string name="channel_alarms_name">Alarmas de medicamentos</string>
+    <string name="channel_alarms_desc">Recordatorios locales de tus tomas. Suenan aunque la pantalla esté apagada.</string>
+    <string name="legal_title">Antes de empezar</string>
+    <string name="legal_notice">MedicalClock es un registro personal y un recordatorio que funciona 100 % en tu teléfono.\n\nNo es un dispositivo médico: no diagnostica, no prescribe, no sugiere tratamientos ni dosis y no reemplaza a tu profesional de salud.\n\nLas descripciones de diagnósticos y medicamentos se obtienen de fuentes públicas de referencia (Wikipedia y CIMA–AEMPS) solo cuando tú lo pides. Pueden estar incompletas o no coincidir con tu país; revisa siempre el prospecto oficial y consulta a tu médico o farmacéutico.\n\nTus diagnósticos, tratamientos y alarmas quedan solo en este teléfono. Sin cuentas, sin nube, sin rastreadores. Puedes exportar un respaldo local cuando quieras.</string>
+    <string name="legal_accept">Entendido</string>
+    <string name="disclaimer_short">Registro personal y recordatorio local. No es dispositivo médico ni reemplaza indicación profesional.</string>
+    <string name="ref_med_note">Información de referencia sin efectos secundarios. Los efectos adversos y precauciones están en el prospecto oficial.</string>
+</resources>

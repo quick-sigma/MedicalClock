@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="T.Eyebrow" parent="">
+        <item name="android:fontFamily">@font/mono_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.15</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/faint</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T.Eyebrow.Cyan" parent="T.Eyebrow">
+        <item name="android:textColor">@color/cyan</item>
+    </style>
+    <style name="T.Display" parent="">
+        <item name="android:fontFamily">@font/cormorant_semibold</item>
+        <item name="android:textSize">36sp</item>
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingMultiplier">0.95</item>
+    </style>
+    <style name="T.H1" parent="">
+        <item name="android:fontFamily">@font/cormorant_semibold</item>
+        <item name="android:textSize">29sp</item>
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingMultiplier">1.0</item>
+    </style>
+    <style name="T.H2" parent="">
+        <item name="android:fontFamily">@font/cormorant_medium</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+    </style>
+    <style name="T.H2.Italic" parent="T.H2">
+        <item name="android:fontFamily">@font/cormorant_italic</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="T.H3" parent="">
+        <item name="android:fontFamily">@font/instrument_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T.Body" parent="">
+        <item name="android:fontFamily">@font/instrument_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/mist</item>
+        <item name="android:lineSpacingMultiplier">1.3</item>
+    </style>
+    <style name="T.Body.Strong" parent="T.Body">
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:fontFamily">@font/instrument_medium</item>
+    </style>
+    <style name="T.Small" parent="">
+        <item name="android:fontFamily">@font/instrument_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/fog</item>
+        <item name="android:lineSpacingMultiplier">1.3</item>
+    </style>
+    <style name="T.Label" parent="">
+        <item name="android:fontFamily">@font/mono_medium</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/faint</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="T.Mono" parent="">
+        <item name="android:fontFamily">@font/mono_regular</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/mist</item>
+    </style>
+    <style name="T.Mono.Cyan" parent="T.Mono">
+        <item name="android:textColor">@color/cyan</item>
+    </style>
+    <style name="T.Mono.Faint" parent="T.Mono">
+        <item name="android:textColor">@color/faint</item>
+    </style>
+    <style name="T.Link" parent="">
+        <item name="android:fontFamily">@font/mono_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/cyan</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+    <style name="T.Link.Danger" parent="T.Link">
+        <item name="android:textColor">@color/pink</item>
+    </style>
+    <style name="Widget.MC.Button" parent="">
+        <item name="android:fontFamily">@font/mono_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.11</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Widget.MC.Button.Primary" parent="Widget.MC.Button">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="Widget.MC.Button.Ghost" parent="Widget.MC.Button">
+        <item name="android:background">@drawable/bg_btn_ghost</item>
+        <item name="android:textColor">@color/ice</item>
+    </style>
+    <style name="Widget.MC.Button.Small" parent="Widget.MC.Button">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Widget.MC.Button.Primary.Small" parent="Widget.MC.Button.Small">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="Widget.MC.Button.Ghost.Small" parent="Widget.MC.Button.Small">
+        <item name="android:background">@drawable/bg_btn_ghost</item>
+        <item name="android:textColor">@color/ice</item>
+    </style>
+    <style name="Widget.MC.Input" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textColor">@color/ice</item>
+        <item name="android:textColorHint">@color/hint</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/instrument_regular</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:minHeight">50dp</item>
+    </style>
+    <style name="Widget.MC.IconButton" parent="">
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:minWidth">44dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:scaleType">centerInside</item>
+    </style>
+</resources>

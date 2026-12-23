@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ringRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ringing">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="26dp"
+        android:paddingEnd="26dp"
+        android:paddingTop="38dp"
+        android:paddingBottom="26dp">
+        <TextView android:id="@+id/tvRingEyebrow" style="@style/T.Eyebrow.Cyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MEDICALCLOCK · ALARMA" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="210dp" android:layout_marginTop="6dp">
+            <View android:id="@+id/ringOuter" android:layout_width="250dp" android:layout_height="250dp" android:layout_gravity="center" android:background="@drawable/bg_ring"/>
+            <View android:id="@+id/ringMid" android:layout_width="190dp" android:layout_height="190dp" android:layout_gravity="center" android:background="@drawable/bg_ring" android:alpha="0.55"/>
+            <com.quicksigma.medicalclock.ui.ArmillarySphereView android:id="@+id/sphere" android:layout_width="match_parent" android:layout_height="match_parent"/>
+        </FrameLayout>
+        <TextView android:id="@+id/tvClock" style="@style/T.Mono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:00" android:layout_marginTop="8dp" android:textSize="50sp" android:fontFamily="@font/mono_bold" android:textColor="@color/ice" android:includeFontPadding="false"/>
+        <TextView android:id="@+id/tvMed" style="@style/T.Display" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textSize="32sp"/>
+        <TextView android:id="@+id/tvDose" style="@style/T.Mono.Cyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="15sp"/>
+        <TextView android:id="@+id/tvRingingMeta" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center"/>
+        <Space android:layout_width="match_parent" android:layout_height="14dp"/>
+        <Button android:id="@+id/btnTake" style="@style/Widget.MC.Button.Primary" android:layout_width="match_parent" android:layout_height="58dp" android:text="YA LA TOMÉ" android:textSize="14sp"/>
+        <Button android:id="@+id/btnSnooze" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="52dp" android:text="POSPONER 10 MIN" android:layout_marginTop="10dp"/>
+        <TextView android:id="@+id/tvRingingFoot" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mueve el teléfono o arrastra la esfera · Se registrará en tu adherencia." android:layout_marginTop="14dp" android:gravity="center" android:textSize="11.5sp" android:textColor="@color/faint"/>
+    </LinearLayout>
+</FrameLayout>

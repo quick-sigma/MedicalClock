@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#050D22</color>
+    <color name="navy_deep">#020713</color>
+    <color name="surface">#0B2049</color>
+    <color name="surface_hi">#0F2A5E</color>
+    <color name="stroke">#263F76</color>
+    <color name="stroke_strong">#4064A8</color>
+    <color name="ice">#EDF3FF</color>
+    <color name="mist">#C5D5F1</color>
+    <color name="fog">#9DB2D9</color>
+    <color name="faint">#8BA1CD</color>
+    <color name="hint">#6F86B4</color>
+    <color name="cyan">#7EE3FF</color>
+    <color name="pink">#FF6BA6</color>
+    <color name="mint">#5FE3A1</color>
+    <color name="amber">#F4A63A</color>
+    <color name="ink">#04102A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+    <color name="ic_launcher_bg">#050D22</color>
+    <color name="cell_taken">#1C6B4F</color>
+    <color name="cell_partial">#5C4519</color>
+    <color name="cell_missed">#5A1F38</color>
+    <color name="cell_upcoming">#0B2148</color>
+    <color name="cell_none">#091A3D</color>
+    <color name="cell_stroke_none">#1B3162</color>
+</resources>

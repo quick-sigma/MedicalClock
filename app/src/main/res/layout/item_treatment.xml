@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_card"
+    android:foreground="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="16dp"
+    android:layout_marginBottom="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/tvType" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:includeFontPadding="false"/>
+        <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <ImageView android:id="@+id/ivChev" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron" android:tint="@color/faint" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvTitle" style="@style/T.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
+    <TextView android:id="@+id/tvNotes" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end"/>
+    <TextView android:id="@+id/tvMed" style="@style/T.Mono.Faint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="11.5sp"/>
+</LinearLayout>

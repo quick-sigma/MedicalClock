@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen"
+    android:fillViewport="true" android:clipToPadding="false"
+    android:scrollbars="none">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="36dp">
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageButton android:id="@+id/btnBack" style="@style/Widget.MC.IconButton" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_back" android:tint="@color/ice" android:contentDescription="Volver" android:layout_marginStart="-10dp" />
+        <TextView android:id="@+id/tvMode" style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:layout_marginStart="4dp"/>
+    </LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+    <Button android:id="@+id/btnEdit" style="@style/Widget.MC.Button.Ghost.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="EDITAR" />
+    <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
+    <ImageButton android:id="@+id/btnDelete" style="@style/Widget.MC.IconButton" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_trash" android:tint="@color/pink" android:contentDescription="Eliminar tratamiento"/>
+</LinearLayout>
+<TextView android:id="@+id/tvTypeChip" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:includeFontPadding="false"/>
+<TextView android:id="@+id/tvTitle" style="@style/T.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
+
+<LinearLayout android:id="@+id/cardNotes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_marginTop="14dp">
+    <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="NOTAS" />
+    <TextView android:id="@+id/tvNotes" style="@style/T.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+</LinearLayout>
+
+<LinearLayout android:id="@+id/containerMed" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_marginTop="14dp">
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="INFORMACIÓN DE REFERENCIA · SIN EFECTOS SECUNDARIOS" />
+        <TextView android:id="@+id/tvActiveRow" style="@style/T.Body.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
+        <TextView android:id="@+id/tvPresentationRow" style="@style/T.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+        <TextView android:id="@+id/tvLabRow" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+        <TextView android:id="@+id/tvMedSummary" style="@style/T.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone"/>
+        <TextView android:id="@+id/tvMedSource" style="@style/T.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+        <TextView android:id="@+id/tvLeaflet" style="@style/T.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="VER PROSPECTO OFICIAL ↗" android:layout_marginTop="2dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:visibility="gone"/>
+        <TextView android:id="@+id/tvRefNote" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ref_med_note" android:layout_marginTop="6dp" android:textSize="12sp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="26dp">
+        <TextView style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ALARMAS" />
+        <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <Button android:id="@+id/btnAddAlarm" style="@style/Widget.MC.Button.Ghost.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ AGREGAR ALARMA" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvNoAlarms" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sin alarmas. Agrega una para que el teléfono te avise." android:layout_marginTop="8dp"/>
+    <LinearLayout android:id="@+id/containerAlarms" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp"/>
+
+        <Button android:id="@+id/btnOpenStats" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="VER ESTADÍSTICAS Y CALENDARIO" android:layout_marginTop="16dp"/>
+</LinearLayout>
+
+<TextView android:id="@+id/tvFooter" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Registro personal guardado solo en este teléfono. No es un dispositivo médico." android:layout_marginTop="26dp" android:gravity="center" android:textSize="11.5sp" android:textColor="@color/faint"/>
+
+    </LinearLayout>
+</ScrollView>

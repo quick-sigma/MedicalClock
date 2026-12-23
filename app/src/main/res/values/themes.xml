@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MedicalClock" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/cyan</item>
+        <item name="colorPrimaryDark">@color/navy</item>
+        <item name="colorAccent">@color/cyan</item>
+        <item name="colorControlActivated">@color/cyan</item>
+        <item name="colorControlNormal">@color/faint</item>
+        <item name="android:windowBackground">@color/navy</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy</item>
+        <item name="android:textColorPrimary">@color/ice</item>
+        <item name="android:textColorSecondary">@color/mist</item>
+        <item name="android:textColorHint">@color/hint</item>
+        <item name="android:fontFamily">@font/instrument_regular</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="alertDialogTheme">@style/MC.Dialog</item>
+        <item name="android:alertDialogTheme">@style/MC.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/MC.Dialog</item>
+        <item name="android:timePickerDialogTheme">@style/MC.Dialog</item>
+        <item name="android:windowAnimationStyle">@style/MC.WindowAnim</item>
+    </style>
+
+    <style name="MC.WindowAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/fade_out</item>
+    </style>
+
+    <style name="MC.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/cyan</item>
+        <item name="colorPrimary">@color/cyan</item>
+        <item name="colorControlActivated">@color/cyan</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:textColorPrimary">@color/ice</item>
+        <item name="android:textColorSecondary">@color/mist</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:fontFamily">@font/instrument_regular</item>
+        <item name="buttonBarPositiveButtonStyle">@style/MC.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/MC.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/MC.DialogButton</item>
+    </style>
+
+    <style name="MC.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/cyan</item>
+        <item name="android:fontFamily">@font/mono_medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+</resources>

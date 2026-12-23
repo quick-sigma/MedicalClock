@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/onboardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_screen"
+    android:paddingStart="22dp"
+    android:paddingEnd="22dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="18dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_sigil" android:tint="@color/cyan" android:contentDescription=""/>
+        <TextView style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MEDICALCLOCK" android:layout_marginStart="8dp" android:textColor="@color/ice"/>
+        <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/tvStep" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1 / 4" android:textColor="@color/cyan"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/progressRow" android:layout_width="match_parent" android:layout_height="3dp" android:orientation="horizontal" android:layout_marginTop="14dp"/>
+
+    <LinearLayout android:id="@+id/contentGroup" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:minHeight="160dp" android:background="@drawable/bg_image_frame" android:clipToOutline="true">
+            <ImageView android:id="@+id/ivOnboard" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:src="@drawable/hero_clock" android:contentDescription="Vista de la aplicación"/>
+            <View android:layout_width="match_parent" android:layout_height="70dp" android:layout_gravity="bottom" android:background="@drawable/bg_scrim_bottom"/>
+        </FrameLayout>
+        <TextView android:id="@+id/tvOnboardEyebrow" style="@style/T.Eyebrow.Cyan" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text=""/>
+        <TextView android:id="@+id/tvOnboardTitle" style="@style/T.Display" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="28sp" android:lineSpacingMultiplier="0.97" android:text=""/>
+        <TextView android:id="@+id/tvOnboardText" style="@style/T.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textSize="14.5sp" android:lineSpacingMultiplier="1.28" android:text=""/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="14dp">
+        <TextView android:id="@+id/btnSkip" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SALTAR" android:textColor="@color/faint" android:padding="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+        <Button android:id="@+id/btnPrev" style="@style/Widget.MC.Button.Ghost.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ATRÁS" android:layout_marginEnd="8dp" android:visibility="gone"/>
+        <Button android:id="@+id/btnNext" style="@style/Widget.MC.Button.Primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="150dp" android:text="SIGUIENTE →"/>
+    </LinearLayout>
+</LinearLayout>
