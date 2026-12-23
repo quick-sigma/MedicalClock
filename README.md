@@ -141,7 +141,7 @@ scripts/benchmark.sh        # medición reproducible por ADB
 
 ## Documentación
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) — capas, esquema SQLite, flujo de alarmas, búsquedas, decisiones y rendimiento.
-- [`docs/FEATURES.md`](docs/FEATURES.md) — investigación de apps similares (Medisafe, MyTherapy, ChronoPill, RememRx, Caremint, RemMedy…), funciones premium y hoja de ruta para integrarlas gratis.
+- [`docs/FEATURES.md`](docs/FEATURES.md) — investigación 2026 de apps similares (Medisafe, MyTherapy, ChronoPill, MedTimer, Dosezy, Nexpill, apps de inyecciones/GLP-1…), funciones premium y hoja de ruta P1–P3 para integrarlas gratis.
 - [`docs/LEGAL.md`](docs/LEGAL.md) — encuadre legal en Chile, fuentes de datos y sus licencias, privacidad y límites.
 - [`docs/BENCHMARK.md`](docs/BENCHMARK.md) — números reales medidos en el dispositivo de desarrollo y metodología.
 
