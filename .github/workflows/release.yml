@@ -23,10 +23,16 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          # El runner de Ubuntu ya incluye cmdline-tools y ANDROID_HOME; aseguramos plataforma y build-tools.
+          # El runner de Ubuntu ya trae el SDK; localizamos sdkmanager aunque no esté en PATH.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SM="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -1)"
+          echo "sdkmanager: $SM"
+          [ -n "$SM" ] || { echo "No se encontró sdkmanager en $SDK"; ls -la "$SDK" || true; exit 1; }
+          export PATH="$(dirname "$SM"):$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" >/dev/null
-          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
       - name: Decode release keystore
         env:
