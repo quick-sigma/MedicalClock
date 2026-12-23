@@ -39,7 +39,7 @@ APK=app/build/outputs/apk/release/app-release.apk bash scripts/benchmark.sh
 
 Pasos exactos usados para esta tabla:
 
-1. **APK**: `ls -l` sobre el APK release firmado; comprobación con `apksigner verify` (RSA 2048, SHA-256 `d4:fa:a1:8a:…:e8:1b:e7`) y `aapt2 dump badging`.
+1. **APK**: `ls -l` sobre el APK release firmado; comprobación con `apksigner verify` (RSA 2048, SHA-256 `d4faa18ad6f44b8a160417c63c09bf08637f1f31e083898dedca076929e81be7`) y `aapt2 dump badging`.
 2. **Arranque en frío**:
    ```bash
    adb shell am force-stop com.quicksigma.medicalclock
