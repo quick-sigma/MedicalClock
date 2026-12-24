@@ -2,6 +2,8 @@
 
 Mediciones reales tomadas el **23 de diciembre de 2026** sobre el APK **release firmado** de MedicalClock 1.0.0 (`com.quicksigma.medicalclock`, versionCode 1, R8 `isMinifyEnabled` + `isShrinkResources`), instalado limpio en un teléfono de gama baja. No son estimaciones ni números de emulador.
 
+> **Nota:** las mediciones de esta página corresponden al APK release **1.0.0**. La versión **1.1.0** amplía la app (pautas v2, inventario, PDF, widgets); el mismo script `scripts/benchmark.sh` permite remedir tamaño, arranque, memoria y render en el mismo teléfono para comparar.
+
 ## Dispositivo de prueba
 
 | Dato | Valor |

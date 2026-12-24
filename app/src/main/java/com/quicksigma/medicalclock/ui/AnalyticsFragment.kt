@@ -27,6 +27,7 @@ import com.quicksigma.medicalclock.data.DoseLog
 import com.quicksigma.medicalclock.data.ExpectedDose
 import com.quicksigma.medicalclock.data.Gamification
 import com.quicksigma.medicalclock.data.PeriodStats
+import com.quicksigma.medicalclock.data.Prefs
 import com.quicksigma.medicalclock.data.Treatment
 import com.quicksigma.medicalclock.data.TreatmentStats
 import com.quicksigma.medicalclock.databinding.FragmentAnalyticsBinding
@@ -99,16 +100,16 @@ class AnalyticsFragment : Fragment() {
                 val alarms = Db.listAlarms(t.id, includeEnded = true)
                 if (alarms.isEmpty()) continue
                 val tlogs = Db.logsForTreatment(t.id)
-                val st = Adherence.treatmentStats(alarms, tlogs, now)
+                val st = Adherence.treatmentStats(alarms, tlogs, now, Prefs.missedAfterMin, Prefs.lateAfterMin)
                 val active = alarms.any { it.endedAt == null && it.enabled }
                 meds.add(MedStats(t, alarms, tlogs, st, active))
             }
             val treatmentAlarms = algos.filter { it.treatmentId > 0 }
-            val total = Adherence.periodStats(treatmentAlarms, idx, 0L, now, now)
-            val l7 = Adherence.periodStats(treatmentAlarms, idx, now - 7 * Adherence.DAY_MS, now, now)
-            val l30 = Adherence.periodStats(treatmentAlarms, idx, now - 30 * Adherence.DAY_MS, now, now)
+            val total = Adherence.periodStats(treatmentAlarms, idx, 0L, now, now, Prefs.missedAfterMin, Prefs.lateAfterMin)
+            val l7 = Adherence.periodStats(treatmentAlarms, idx, now - 7 * Adherence.DAY_MS, now, now, Prefs.missedAfterMin, Prefs.lateAfterMin)
+            val l30 = Adherence.periodStats(treatmentAlarms, idx, now - 30 * Adherence.DAY_MS, now, now, Prefs.missedAfterMin, Prefs.lateAfterMin)
             val activeTreatmentAlarms = Db.activeAlarms().filter { it.treatmentId > 0 }
-            val streak = Adherence.streak(activeTreatmentAlarms, idx, now)
+            val streak = Adherence.streak(activeTreatmentAlarms, idx, now, Prefs.missedAfterMin)
             val lastTaken = logs.filter { it.action == "taken" && it.treatmentId > 0 }.maxOfOrNull { it.actedAt }
             AnalyticsData(meds, total, l7, l30, streak, lastTaken, Gamification.achievements(now))
         }) { d ->
@@ -134,6 +135,8 @@ class AnalyticsFragment : Fragment() {
         b.tvGlobal7.text = "7 días: ${pctText(d.last7)}"
         b.tvGlobal30.text = "30 días: ${pctText(d.last30)}"
         b.tvGlobalCounts.text = "${d.total.taken} tomadas · ${d.total.skipped} ${if (d.total.skipped == 1) "saltada" else "saltadas"} · ${d.total.missed} sin registro"
+        val hideGam = Prefs.hideGamification
+        b.tvGlobalStreak.visibility = if (hideGam) View.GONE else View.VISIBLE
         b.tvGlobalStreak.text = "Racha actual: ${d.streak} ${if (d.streak == 1) "día" else "días"}"
         b.tvGlobalLast.text = "Última toma: " + (d.lastTaken?.let { Adherence.formatDayMs(it, now) + " " + Adherence.formatTime(it) } ?: "—")
 
@@ -193,7 +196,7 @@ class AnalyticsFragment : Fragment() {
             card.addView(smallMono("${t.taken} tomadas · ${t.skipped} ${if (t.skipped == 1) "saltada" else "saltadas"} · ${t.missed} sin registro", 6))
             card.addView(smallMono("7 días: ${pctText(m.stats.last7)} · 30 días: ${pctText(m.stats.last30)}", 4))
             val last = m.stats.lastTaken?.let { Adherence.formatDayMs(it, now) + " " + Adherence.formatTime(it) } ?: "—"
-            card.addView(smallMono("Racha: ${m.stats.streak} ${if (m.stats.streak == 1) "día" else "días"} · Última toma: $last", 4))
+            card.addView(smallMono(if (Prefs.hideGamification) "Última toma: $last" else "Racha: ${m.stats.streak} ${if (m.stats.streak == 1) "día" else "días"} · Última toma: $last", 4))
             b.containerMedStats.addView(card)
         }
 
@@ -212,8 +215,10 @@ class AnalyticsFragment : Fragment() {
         }
 
         // ---------- sellos ----------
+        b.sealsHeader.visibility = if (hideGam) View.GONE else View.VISIBLE
+        b.sealsScroll.visibility = if (hideGam) View.GONE else View.VISIBLE
         b.tvSealsCount.text = "${d.seals.count { it.unlocked }} / ${d.seals.size}"
-        renderSeals(d.seals)
+        if (!hideGam) renderSeals(d.seals)
     }
 
     private fun smallMono(text: String, topMarginDp: Int): TextView = TextView(requireContext()).apply {
@@ -304,7 +309,7 @@ class AnalyticsFragment : Fragment() {
     private fun renderCalendar(med: MedStats) {
         val now = System.currentTimeMillis()
         b.tvMonth.text = Adherence.monthLabel(calYear, calMonth)
-        val cells = Adherence.monthCells(calYear, calMonth, med.alarms, med.logs, now)
+        val cells = Adherence.monthCells(calYear, calMonth, med.alarms, med.logs, now, Prefs.missedAfterMin)
         val grid = b.calendarGrid
         grid.removeAllViews()
         val todayKey = Adherence.dayKey(now)
@@ -382,7 +387,7 @@ class AnalyticsFragment : Fragment() {
         val c = Calendar.getInstance().apply { timeInMillis = ds; add(Calendar.DAY_OF_MONTH, 1) }
         val de = c.timeInMillis
         val pairs = med.alarms.map { ActiveAlarm(it, med.t) }
-        val doses = Adherence.expectedDoses(pairs, med.logs, ds, de, now)
+        val doses = Adherence.expectedDoses(pairs, med.logs, ds, de, now, Prefs.missedAfterMin)
         b.tvDayTitle.text = ("${Adherence.formatIsoHuman(Adherence.keyToIso(key))} · ${doses.size} " + (if (doses.size == 1) "toma" else "tomas")).uppercase(Ui.ES)
         if (doses.isEmpty()) {
             b.containerDay.addView(TextView(requireContext()).apply {
@@ -394,11 +399,20 @@ class AnalyticsFragment : Fragment() {
         }
         val mono = ResourcesCompat.getFont(requireContext(), R.font.mono_medium)
         val medium = ResourcesCompat.getFont(requireContext(), R.font.instrument_medium)
+        val logIdx = Adherence.indexLogs(med.logs)
         for (d in doses) {
+            val log = logIdx.logOf(d.alarmId, d.scheduledAt)
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, Ui.dp(requireContext(), 8), 0, Ui.dp(requireContext(), 8))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    DoseDialogs.show(requireContext(), d) {
+                        if (_b != null) refresh()
+                    }
+                }
             }
             val time = TextView(requireContext()).apply {
                 text = Adherence.formatTime(d.scheduledAt)
@@ -423,23 +437,20 @@ class AnalyticsFragment : Fragment() {
                 "missed", "snoozed" -> cAmber
                 else -> cCyan
             }
+            val label = Adherence.displayLabel(d.status, log, Prefs.lateAfterMin)
             val status = TextView(requireContext()).apply {
-                text = Adherence.statusLabel(d.status) + if (d.status == "upcoming") " · ${Adherence.countdown(d.scheduledAt, now)}" else ""
+                text = label + (if (d.status == "upcoming") " · ${Adherence.countdown(d.scheduledAt, now)}" else "") +
+                    (if (log?.originalActedAt != null) " · hora corregida" else "")
                 textSize = 11.5f
                 setTextColor(statusColor)
             }
             col.addView(dose); col.addView(status)
             row.addView(time); row.addView(col)
-            val actions = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            if (d.status != "taken") actions.addView(linkButton("TOMÉ", cCyan) { logDay(d, "taken") })
-            if (d.status != "skipped") actions.addView(linkButton("SALTAR", cPink) { logDay(d, "skipped") })
-            if (d.status == "taken" || d.status == "skipped" || d.status == "snoozed") {
-                actions.addView(linkButton("QUITAR", cFaint) { undoDay(d) })
-            }
-            row.addView(actions)
+            row.addView(linkButton("EDITAR", cCyan) {
+                DoseDialogs.show(requireContext(), d) {
+                    if (_b != null) refresh()
+                }
+            })
             b.containerDay.addView(row)
         }
     }

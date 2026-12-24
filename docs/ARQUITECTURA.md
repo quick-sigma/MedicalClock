@@ -1,127 +1,71 @@
-# Arquitectura de MedicalClock
+# Arquitectura de MedicalClock (v1.1)
 
 ## Resumen
 
-MedicalClock es una app Android **nativa, local-first y sin servidores propios**. Una sola app (`com.quicksigma.medicalclock`) con:
+App Android **nativa, local-first y sin servidores propios** (`com.quicksigma.medicalclock`). La versión debug se instala en paralelo con `applicationIdSuffix ".debug"`.
 
-- **UI**: Kotlin + Views/XML + AppCompat + Fragment (una `MainActivity` con 4 pestañas y un `AnalyticsFragment`). Sin Jetpack Compose, sin Room/KSP, sin Google Play Services, sin librerías 3D. Dependencias: `androidx.core:core-ktx`, `androidx.appcompat:appcompat`, `androidx.activity:activity-ktx`, `androidx.lifecycle:lifecycle-runtime-ktx`.
-- **Datos**: SQLite nativo (`SQLiteOpenHelper`, versión 3) + un único hilo de E/S (`DbIo`) + `SharedPreferences` para ajustes.
-- **Alarmas**: `AlarmManager.setAlarmClock` + `BroadcastReceiver`s + notificaciones con acciones + pantalla completa sobre bloqueo.
-- **Red**: solo HTTPS puntual bajo pedido (Wikipedia ES, CIMA–AEMPS, openFDA) con `HttpURLConnection` y `org.json`; sin SDKs de red.
-- **Backup**: JSON (respaldo completo) y CSV (tomas) vía Storage Access Framework; importación con confirmación.
-
-## Diagrama de componentes
-
-```mermaid
-flowchart LR
-    subgraph UI["UI (Activities + Fragment)"]
-        MA["MainActivity<br/>pestañas: Tratamientos · Alarmas · Estadísticas · Datos"]
-        AF["AnalyticsFragment<br/>adherencia + calendario + sellos"]
-        TD["TreatmentDetailActivity<br/>info + alarmas"]
-        TE["TreatmentEditActivity"]
-        DD["DiagnosisDetailActivity"]
-        DE["DiagnosisEditActivity"]
-        DX["DiagnosesActivity"]
-        OB["OnboardingActivity<br/>5 pasos"]
-        ST["SettingsActivity"]
-        DS["DoctorSummaryActivity"]
-        RA["RingingActivity<br/>esfera + sensores"]
-        SV["ArmillarySphereView<br/>Canvas 3D"]
-    end
-
-    subgraph DOM["Dominio"]
-        AD["Adherence<br/>ocurrencias, estados, stats, racha, calendario"]
-        GM["Gamification<br/>sellos"]
-        LK["Lookups<br/>CIMA → openFDA → Wikipedia"]
-        BK["Backup<br/>JSON / CSV"]
-    end
-
-    subgraph DATA["Persistencia local"]
-        DB[("SQLite medicalclock.db<br/>diagnoses · treatments · alarms · dose_log")]
-        SP[("SharedPreferences<br/>sonido, posponer, pulso, onboarding, avisos")]
-    end
-
-    subgraph ALARM["Alarmas y notificaciones"]
-        AS["AlarmScheduler"]
-        AR["AlarmReceiver"]
-        DR["DoseActionReceiver"]
-        BR["BootReceiver"]
-        NT["Notifications<br/>canales por sonido"]
-    end
-
-    subgraph ANDROID["Sistema"]
-        AM["AlarmManager"]
-        NM["NotificationManager<br/>(+ puente a smartwatch)"]
-        SEN["Giroscopio / Acelerómetro"]
-    end
-
-    MA --> DB
-    AF --> AD
-    AF --> DB
-    AF --> GM
-    TD --> DB
-    TE --> LK
-    DE --> LK
-    MA --> LK
-    MA --> BK
-    RA --> SV
-    SEN --> RA
-    RA --> DB
-    AR --> AM
-    AS --> AM
-    AM --> AR
-    AR --> NT
-    NT --> NM
-    DR --> DB
-    DR --> AS
-    BR --> AS
-    MA --> AS
-    TD --> AS
-    DS --> AD
-    DB --> AD
-    SP --> NT
-```
+- **UI**: Kotlin + Views/XML + ViewBinding + AppCompat (sin Compose, Room ni librerías 3D). Dependencias: `androidx.core`, `androidx.appcompat`, `androidx.activity`, `androidx.lifecycle`. Vistas dinámicas propias (`Kit`, `DoseDialogs`) para mantener la interfaz limpia y ligera.
+- **Datos**: SQLite nativo (`SQLiteOpenHelper`, **versión 4**) + un único hilo de E/S (`DbIo`) + `SharedPreferences` para ajustes.
+- **Alarmas**: `AlarmManager.setAlarmClock`, `BroadcastReceiver`s (alarma, acciones, arranque, prueba), notificaciones agrupadas con acciones y pantalla completa.
+- **Red**: solo HTTPS puntual bajo pedido (Wikipedia ES, CIMA–AEMPS, openFDA) con `HttpURLConnection` y `org.json`.
+- **Respaldo**: JSON v2, **ZIP con fotos**, importación con reemplazo o fusión (remapeo de IDs), copias automáticas locales rotativas.
 
 ## Capas y archivos
 
 | Capa | Archivos | Responsabilidad |
 |---|---|---|
-| Arranque | `App.kt` | Tema oscuro, `Prefs.init`, `Db.init`, creación de canales de notificación. |
-| Datos | `data/Models.kt`, `data/MedicalDb.kt` | Modelos y acceso SQLite síncrono (siempre llamado desde `DbIo`). |
-| E/S | `data/DbIo.kt` | Un solo hilo (`mc-db`) + `Handler` principal. Evita bloquear UI y carreras de escritura. |
-| Dominio | `data/Adherence.kt` | Cálculo de ocurrencias esperadas, estados (`taken`/`skipped`/`missed`/`upcoming`), estadísticas por periodo, racha, mejor racha, celdas del mes. |
-| Gamificación | `data/Gamification.kt` | 7 sellos calculados a partir de tomas y rachas. |
-| Respaldo | `data/Backup.kt` | Serializa/restaura todo el contenido en JSON. |
-| Red | `net/Lookups.kt` | Búsquedas explícitas; cadena de respaldo para medicamentos y filtro de efectos secundarios en Wikipedia. |
-| Alarmas | `alarm/AlarmScheduler.kt`, `AlarmReceiver.kt`, `DoseActionReceiver.kt`, `BootReceiver.kt` | Programación exacta, reprogramación, acciones de notificación. |
-| Notificaciones | `alarm/Notifications.kt`, `alarm/AlarmSounds.kt` | Un canal de sonido por tono, versión pública/privada, acciones. |
-| Pantalla de alarma | `ui/RingingActivity.kt`, `ui/ArmillarySphereView.kt` | UI a pantalla completa, sensores, esfera 3D en Canvas, sonido en bucle diferido, acciones. |
-| UI principal | `ui/MainActivity.kt`, `ui/AnalyticsFragment.kt`, `ui/TreatmentDetailActivity.kt`, etc. | Flujos de tratamiento, alarmas, estadísticas, datos. |
+| Arranque | `App.kt` | Tema, `Prefs`, `Db`, canales de notificación. |
+| Modelo | `data/Models.kt` | `Alarm` (pautas v4), `DoseLog` (auditoría), `Inventory`, `MedForm`, `InjectionSites`, `SkipReasons`, planes y horarios. |
+| Persistencia | `data/MedicalDb.kt` | Esquema v4, CRUD, transacciones de stock, `replaceAll`, `mergeAll`. |
+| E/S | `data/DbIo.kt` | Hilo único `mc-db` + callback en hilo principal. |
+| Motor de pautas | `data/Schedule.kt` | Ocurrencias, próxima toma, etiqueta de dosis por paso/horario, descripción, estimación de dosis/día. |
+| Adherencia | `data/Adherence.kt` | `LogIndex`, estados (`taken/skipped/snoozed/missed/due/upcoming`), umbrales, saltos justificados, rachas, estadísticas, calendario. |
+| Inventario | `data/InventoryLogic.kt`, `data/PhotoStore.kt` | Stock diario, agotamiento, alertas, pedido de receta, sitio sugerido; fotos locales. |
+| Respaldo | `data/Backup.kt` | JSON v1/v2, ZIP con fotos, aplicar reemplazo/mezcla, copias automáticas. |
+| Red | `net/Lookups.kt` | CIMA → openFDA → Wikipedia. |
+| Alarmas | `alarm/AlarmScheduler.kt`, `DoseActions.kt`, `AlarmReceiver.kt`, `DoseActionReceiver.kt`, `Notifications.kt`, `InventoryAlerts.kt`, `BootReceiver.kt`, `TestAlarmReceiver.kt` | Programación, grupos, posponer, repeticiones, avisos de inventario, prueba de confiabilidad. |
+| Widgets | `widget/WidgetAndOngoing.kt`, `MedicalClockWidgetProvider.kt`, `MedicalClockTileService.kt` | Próxima toma en widget, mosaico rápido y notificación persistente. |
+| UI | `ui/MainActivity.kt`, `AlarmEditActivity.kt`, `InventoryActivity.kt`, `DoseDialogs.kt`, `Kit.kt`, `AnalyticsFragment.kt`, `DoctorSummaryActivity.kt`, `PdfReport.kt`, `SettingsActivity.kt`, `ReliabilityActivity.kt`, `RingingActivity.kt`, `ArmillarySphereView.kt`... | 4 pestañas, editores, hoja de registro, informe PDF, ajustes, alarma a pantalla completa. |
 
-## Esquema SQLite (v3)
+## Esquema SQLite v4
 
 ```mermaid
 erDiagram
     DIAGNOSES ||--o{ TREATMENTS : contiene
-    TREATMENTS ||--o{ ALARMS : "puede tener (alarma individual: treatment_id NULL)"
-    ALARMS ||--o{ DOSE_LOG : "registra (lógica, sin FK)"
+    TREATMENTS ||--o{ ALARMS : "puede tener (individual: treatment_id NULL)"
+    ALARMS ||--o{ DOSE_LOG : "registra"
+    INVENTORY }o--|| TREATMENTS : "owner_type=treatment"
+    INVENTORY }o--|| ALARMS : "owner_type=alarm"
 ```
 
-- **`diagnoses`**: `id`, `name` (opcional), `declared_on` (ISO opcional), `description`, `description_source`, `description_url`, `created_at`, `updated_at`.
-- **`treatments`**: `id`, `diagnosis_id` (FK, `ON DELETE CASCADE`), `type` (`indicacion` | `medicamento` | `consejo`), `title`, `notes`, campos de referencia (`med_active`, `med_presentation`, `med_lab`, `med_summary`, `med_source`, `med_source_url`, `med_leaflet_url`), timestamps.
-- **`alarms`**: `id`, `treatment_id` (FK nullable; `NULL` = alarma individual), `title` (nombre de la alarma individual), `dose_label`, `every_hours` (1–72), `start_minute` (0–1439, primera toma), `enabled`, `created_at`, `ended_at` (borrado lógico para conservar historial).
-- **`dose_log`**: clave primaria compuesta (`alarm_id`, `scheduled_at`) → una fila por toma esperada; `treatment_id` (0 para individuales), `med_name`, `dose_label`, `action` (`taken` | `skipped` | `snoozed`), `acted_at`.
+- **`diagnoses`**: igual que v3.
+- **`treatments`**: + `form` (forma farmacéutica por defecto).
+- **`alarms`** (v4): columnas base (`dose_label`, `every_hours`, `start_minute`, `enabled`, `created_at`, `ended_at`) + `schedule_type` (`interval` | `times` | `every_days` | `plan`), `times_json` (códec escapado `minuto,etiqueta,dosis;…`), `weekdays` (máscara L..D, 127=todos), `cycle_on`/`cycle_off`/`cycle_start`, `window_start`/`window_end` (ventana diaria en minutos), `floating`, `every_days`, `plan_json` (`dosis,días,dosis;…`), `start_date`, `end_date`, `dose_units` (fracciones para stock) y `form`.
+- **`dose_log`**: + `reason` (motos de salto), `by_whom`, `note`, `site` (sitio de inyección), `original_acted_at` (auditoría al corregir hora).
+- **`inventory`** (nueva): PK (`owner_type`, `owner_id`) con `unit`, `quantity`, `refill_amount`, `low_threshold`, `expiry_at`, `opened_at`, `post_open_days`, `alert_mode` (`once`/`every`/`daily`), `last_alert_at`, `rx_number`, `refills_left`, médico, farmacia y `photo_path`.
 
-Migraciones: v1 → v2 reconstruye `alarms` para permitir `treatment_id NULL` + `title`; v2 → v3 añade `treatments.med_summary`.
+Migraciones: v1→v2 reconstruye `alarms` para alarmas individuales; v2→v3 añade `treatments.med_summary`; **v3→v4** agrega columnas por `ALTER TABLE` y crea `inventory`.
 
-### Reglas de cálculo de adherencia (`Adherence`)
-- **Ancla**: `startOfDay(alarm.createdAt)` + `startMinute`. Ocurrencias: `ancla + k · every_hours`, nunca antes de `createdAt` y hasta `endedAt` si existe.
-- **Estados**: `taken`, `skipped`; `snoozed` cuenta como `missed` si la hora ya pasó; sin registro y hora pasada = `missed`; futura = `upcoming`.
-- **Porcentaje**: `tomadas / (tomadas + saltadas + sin registro)`; los próximos no cuentan.
-- **Racha**: días consecutivos hacia atrás con todas las tomas esperadas cumplidas (se saltan días sin tomas; se corta en el primer día con algo incumplido).
-- **Calendario**: `monthCells(año, mes, alarms, logs, now)` → verde (todas), ámbar (parcial), rosa (saltada/sin registro), azul (solo futuras), gris (sin dosis). Hoy con borde cian.
+## Motor de pautas (`Schedule`)
 
-## Flujo de una alarma
+- **`interval`**: cada N horas desde el ancla (`createdAt`/`startDate` + `startMinute`). Opciones: ventana diaria (ajusta cada ocurrencia al inicio de la ventana y deduplica), `floating` (cadena desde la hora real de la última toma confirmada), días/ciclo/fin de curso.
+- **`times`**: horas fijas del día; cada horario puede tener etiqueta y dosis propia (`doseLabelAt`). Respeta días de la semana, ciclo y fechas.
+- **`every_days`**: cada N días a una hora (7 = semanal, 14 = cada 2 semanas).
+- **`plan`**: pasos secuenciales con dosis por **días** (acumulados desde el inicio) o por **número de dosis**; al terminar la pauta no hay más ocurrencias.
+- Reglas comunes: nunca antes de `createdAt`; terminan en `endedAt`, `endDate` o fin de plan; `allowed()` aplica máscara semanal y ciclo activo/pausa.
+- `nextOccurrence(alarm, idx, now)` devuelve la próxima o `null` (pausada/finalizada); `occurrences(alarm, idx, from, to)` alimenta estadísticas, calendario, registro y agrupación.
+
+## Adherencia y registro honesto
+
+- `LogIndex` indexa registros por alarma y hora programada (acción, `actedAt`, `DoseLog`).
+- `statusOf(...)`: `taken`, `skipped`, `snoozed`, `missed` (pasado el umbral `missedAfterMin`, por defecto 180 min), `due` (dentro del margen de gracia) y `upcoming`.
+- **Tarde**: `isLate(log, lateAfterMin)` según umbral configurable (60 min por defecto).
+- **Salto justificado**: indicación médica, efectos adversos, ayuno o enfermedad → no corta la racha; olvido/otro sí. Se muestra “Saltada (justificada)”.
+- **Racha**: días hacia atrás con todas las dosis confirmadas tomadas o justificadas; las dosis dentro del margen de gracia no rompen la racha.
+- **Corrección de hora**: `logDose` conserva `original_acted_at` con la primera hora registrada; editar la nota no la pisa.
+- **Stock**: `logDose`/`deleteLog` ajustan `inventory.quantity` en la misma transacción (taken resta `dose_units`, skipped/undo devuelve; nunca baja de 0).
+
+## Flujo de una alarma (grupos, repetición, acciones)
 
 ```mermaid
 sequenceDiagram
@@ -130,50 +74,49 @@ sequenceDiagram
     participant AR as AlarmReceiver
     participant N as Notifications
     participant R as RingingActivity
-    participant DR as DoseActionReceiver
+    participant D as DoseActions
     participant DB as SQLite
     S->>AM: setAlarmClock(triggerAt, PendingIntent→AR)
-    AM-->>AR: broadcast ACTION_ALARM (puede despertar pantalla)
-    AR->>DB: lee alarma y tratamiento
-    AR->>S: programa la siguiente ocurrencia (si no es pospuesta)
-    AR->>N: showAlarm(...) — notificación prioridad alta + full-screen intent
-    N-->>R: full-screen intent si pantalla bloqueada/apagada (o al tocar)
-    Note over R: esfera 3D + sensores + sonido en bucle tras 5,5 s
-    R->>DB: "Ya la tomé" → logDose(taken) | "Posponer" → logDose(snoozed) + scheduleSnooze(+N min)
-    N-->>DR: acción desde notificación/reloj → logDose + cancelar + broadcast DOSE_DONE
-    DR-->>R: ACTION_DOSE_DONE → cierra la pantalla
+    AM-->>AR: ACTION_ALARM
+    AR->>DB: alarma + LogIndex
+    AR->>AR: grupo = DoseActions.groupAt(alarma, logicalAt) (ocurrencias ±2,5 s)
+    AR->>S: scheduleNext + scheduleRepeat(5/10 min según Prefs)
+    AR->>N: showAlarm(grupo) — una notificación con checklist y “Tomar todas”
+    N-->>R: full-screen intent (o al tocar)
+    R->>D: take / snooze del grupo
+    D->>DB: logDose(taken|snoozed) por cada miembro, stock, auditoría
+    D->>S: cancelFollowups + scheduleNext (flotantes se recalculan)
+    D->>N: cancelar notificación individual y de grupo
+    D-->>R: ACTION_DOSE_DONE → cierra
 ```
 
-- **Exactitud**: en Android 12+ `setAlarmClock` requiere `SCHEDULE_EXACT_ALARM`; si falta (`canScheduleExactAlarms()` falso), `AlarmScheduler` usa `setAndAllowWhileIdle` (puede atrasarse) y la app muestra un banner/ajuste para concederlo.
-- **Posponer**: se agenda una alarma independiente con `requestCode + 100000` y el `scheduled_at` original como origen; al confirmar la toma desde la pospuesta, se registra contra la ocurrencia original.
-- **Reinicio/cambio de hora/actualización**: `BootReceiver` (BOOT_COMPLETED, TIME_SET, TIMEZONE_CHANGED, MY_PACKAGE_REPLACED) reprograma todas las activas. Además, `MainActivity` reprograma al abrir (salvaguarda ante limpiezas de MIUI/restauraciones).
-- **Borrado lógico**: quitar una alarma fija `ended_at` y `enabled=0`; las tomas pasadas siguen contando en estadísticas.
-- **Notificaciones y smartwatch**: `NotificationCompat` con `CATEGORY_ALARM`, `VISIBILITY_PRIVATE` + `publicVersion` genérica con las mismas acciones, `setOngoing(true)`. Al no ser `localOnly`, Wear OS y relojes compatibles replican la notificación con sus acciones; las acciones son `PendingIntent` a `DoseActionReceiver`.
-- **Sonidos**: un canal de notificación por sonido (`mc_alarm_amanecer_v1`, `mc_alarm_pulso_v1`, `mc_alarm_cristal_v1`), con `AudioAttributes.USAGE_ALARM` y vibración. En Android < 8 se usa `setSound(uri, STREAM_ALARM)` + `setVibrate`. La pantalla repite el tono en bucle a los 5,5 s con `MediaPlayer` (USAGE_ALARM) hasta confirmar/posponer; se detiene en `onStop`.
-- **Limitación real**: algunos OEM (MIUI) bloquean `full-screen intent` sin el permiso “Mostrar ventanas emergentes en segundo plano”; la notificación con sonido y acciones sigue funcionando. Documentado en README.
+- **Repetición**: si la dosis sigue sin confirmarse, suena de nuevo a los 5 y/o 10 min (`Prefs.repeatMode`). Al confirmar, posponer o saltar se cancelan las repeticiones pendientes.
+- **Posponer**: guarda `snoozed` en el registro lógico y programa una alarma de posposición independiente para cada miembro; al volver a sonar se recalcula el grupo de lo aún no confirmado.
+- **Pantalla de alarma** (`RingingActivity` + `ArmillarySphereView`): esfera Canvas 2D con proyección 3D (giroscopio, o acelerómetro + giro lento + arrastre), anillos de pulso opcionales. Teclas de volumen silencian/reactivan el sonido; atrás pospone; el bucle de tono dura `toneDurationSec` (0 = hasta confirmar). Botón “Ya las tomé (N)” si hay grupo.
+- **Inventario**: `InventoryAlerts.checkAndNotify` corre al abrir la app y al registrar tomas; avisa stock bajo/sin stock y caducidad/consumo tras apertura según `alertMode` y `last_alert_at`.
+- **Reprogramación**: `BootReceiver` tras reinicio, cambio de hora, actualización y cambio de zona (según Modo viaje). `MainActivity` reprograma al abrir en modo “hora local”.
+- **Widget / mosaico / notificación persistente**: `WidgetAndOngoing.compute()` calcula la toma pendiente o la próxima; actualiza `RemoteViews`, la notificación opcional (`mc_ongoing_v1`) y el `TileService`.
 
-## Esfera armilar 3D (`ArmillarySphereView`)
-- Proyección 3D propia en Canvas 2D: 6 anillos (ecuador, 2 meridianos, eclíptica, trópico) con 56 puntos cada uno + anillo horizonte graduado (48 marcas) + eje + cuentas + estrella central y triángulo orbital.
-- **Puntillismo**: cada anillo se dibuja como puntos con alfa y radio según profundidad `z`; cuentas cian/menta/ámbar.
-- **Sensores**: si hay `TYPE_GYROSCOPE`, se integra velocidad angular (`addGyro`) con inercia; si no, `TYPE_ACCELEROMETER` fija inclinación objetivo (`setTilt`). Siempre hay giro lento propio (`idle * 0.38 rad/s`) y **arrastre táctil**. En el Redmi A1+ de pruebas no hay giroscopio físico: se usa acelerómetro + arrastre.
-- **Rendimiento**: sin OpenGL, shader y estrellas en caché, arrays reutilizados, sin asignaciones por frame; `Choreographer` solo mientras la pantalla está visible y `Prefs.pulseAnim` ya no lo apaga (solo apaga los anillos pulsantes).
+## Respaldo y datos
 
-## Búsquedas de referencia (`Lookups`)
-1. **CIMA (AEMPS)**: `GET /cima/rest/medicamentos?nombre=` con reintentos de consulta simplificada (“Losartan 50 mg” → “losartan”); eligibilidd por puntaje (nombre, dosis, forma, preferir monofármaco); detalle `GET /cima/rest/medicamento?nregistro=`. Extrae `pactivos`, `labtitular`, `dosis`, forma, vía, `docs[].urlHtml` (prospecto tipo 2).
-2. **openFDA (EE. UU.)**: `api.fda.gov/drug/label.json` por `generic_name` o `brand_name`; extrae principio activo, fortalezas y laboratorio; enlace a DailyMed.
-3. **Wikipedia ES**: búsqueda + resumen REST; para medicamentos filtra oraciones con “efectos secundarios”, “contraindicaciones”, “interacciones”, etc., y guarda el resumen en `med_summary`.
-- Timeouts 6–11 s, User-Agent propio, HTTPS únicamente (`usesCleartextTraffic=false`), solo se envía el término escrito. Diagnósticos usan directamente Wikipedia.
+- **Exportar ZIP**: `backup.json` (formato 2 con todos los campos v4) + `photos/*`. Exportar JSON de texto compartible sigue disponible.
+- **Importar**: detecta ZIP (`PK`) o JSON; pide **Reemplazar todo** o **Agregar a lo actual**. La fusión (`Db.mergeAll`) desplaza todos los IDs por `maxId+1` y remapea diagnósticos→tratamientos→alarmas→tomas→inventario.
+- **Copias automáticas**: `Backup.autoBackup()` guarda `files/backups/auto-AAAAMMDD-HHMMSS.json` (máx. 5, throttle 20 min) en almacenamiento privado; “Datos → Restaurar copia automática” las recupera.
+- **Foto de caja**: `PhotoStore` comprime a JPEG (~1200 px) en `files/med_photos/`; nunca sale del teléfono salvo en el ZIP que el usuario exporta.
 
-## Importar / exportar
-- **JSON**: `Backup.exportJson()` serializa diagnósticos, tratamientos, alarmas y registro de tomas; `Backup.importJson()` valida `app == "MedicalClock"` y reemplaza todo en una transacción (luego `AlarmScheduler.scheduleNext` para cada activa). Se usa con SAF (`CreateDocument` / `OpenDocument`), sin permisos de almacenamiento.
-- **CSV**: `fecha_hora_programada;accion;fecha_hora_registro;medicamento;dosis`.
-- **Compartir**: el JSON completo como texto por el share sheet de Android.
-- Copia de seguridad del sistema desactivada (`allowBackup=false` + reglas de extracción de datos que excluyen todo).
+## Informe PDF y resumen médico
 
-## Rendimiento y decisiones
-- **Views/XML en vez de Compose** y sin Room/KSP: arranque liviano, APK ~2,8 MB, poca memoria y menos trabajo de calentamiento en teléfonos modestos (objetivo declarado: que ande bien en equipos posteriores a 2015).
-- **Fuentes**: Cormorant Garamond (display), Instrument Sans (texto), JetBrains Mono (etiquetas); instancias estáticas subseteadas (Latin + signos) embebidas (~1 MB total).
-- **Ilustraciones**: 4 WebP + iconos vectoriales; sonidos OGG sintetizados (~80 KB).
-- **Listas**: se inflan en `LinearLayout` (volúmenes pequeños esperados), sin RecyclerView.
-- **Hilos**: una sola cola de base de datos y red bajo demanda; UI nunca toca SQLite directamente.
-- **Pruebas**: pruebas unitarias JVM de la lógica de adherencia (`app/src/test`). Ver `docs/BENCHMARK.md` para números medidos.
+- `DoctorSummaryActivity` genera el texto autoreportado con rango **Todo / 7 / 30 / 90 días** y estadísticas por tratamiento (pautas descritas con `Schedule.describe`, tardías, justificadas, inventario).
+- `PdfReport` usa `android.graphics.pdf.PdfDocument` (A4, saltos de página, encabezado/pie, títulos en negrita) y comparte el archivo vía `FileProvider` (`cache/reports/`).
+- `Ui.shareText` y copiar siguen disponibles.
+
+## Confiabilidad, accesibilidad y bienestar
+
+- `ReliabilityActivity` revisa notificaciones, alarmas exactas, optimización de batería, autostart del fabricante y ofrece **probar alarma en 1 minuto** (`TestAlarmReceiver` + `Notifications.showTest`).
+- Ajustes: repetición de avisos, duración del tono, umbrales tarde/omitida, zona horaria, notificación persistente, ocultar rachas/sellos, respaldo automático.
+- Pestañas con `contentDescription` para TalkBack y automatización; colores/chips con contraste alto; textos de estado explícitos.
+
+## Pruebas y rendimiento
+
+- **30 pruebas unitarias JVM** + **7 instrumentadas** (SQLite real + UI Automator) + **E2E** con ADB/UI Automator sobre la build debug. Ver [`TESTING.md`](TESTING.md).
+- Se mantienen las decisiones de rendimiento: Views/XML, sin librerías pesadas, una cola de E/S, Canvas nativo, APK pequeño y pocos recursos. Ver [`BENCHMARK.md`](BENCHMARK.md) (medido sobre 1.0.0 en Redmi A1+).

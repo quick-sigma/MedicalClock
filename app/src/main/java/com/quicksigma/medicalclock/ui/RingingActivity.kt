@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -25,6 +26,8 @@ import androidx.core.content.ContextCompat
 import com.quicksigma.medicalclock.alarm.AlarmContract
 import com.quicksigma.medicalclock.alarm.AlarmScheduler
 import com.quicksigma.medicalclock.alarm.AlarmSounds
+import com.quicksigma.medicalclock.alarm.DoseActions
+import com.quicksigma.medicalclock.alarm.GroupItem
 import com.quicksigma.medicalclock.alarm.Notifications
 import com.quicksigma.medicalclock.data.Adherence
 import com.quicksigma.medicalclock.data.Db
@@ -49,6 +52,9 @@ class RingingActivity : AppCompatActivity() {
 
     private var sensorManager: SensorManager? = null
     private var sensorListener: SensorEventListener? = null
+    private var group: List<GroupItem> = emptyList()
+    private var soundMuted = false
+    private var toneStop: Runnable? = null
     private val rotMatrix = FloatArray(9)
     private val orientation = FloatArray(3)
 
@@ -70,7 +76,7 @@ class RingingActivity : AppCompatActivity() {
 
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            dismissWithoutLogging()
+            finishSnoozeFlow()
         }
     }
 
@@ -80,8 +86,16 @@ class RingingActivity : AppCompatActivity() {
         setContentView(b.root)
         setupWindow()
         onBackPressedDispatcher.addCallback(this, backCallback)
-        b.btnTake.setOnClickListener { finishWithAction("taken") }
-        b.btnSnooze.setOnClickListener { finishWithAction("snoozed") }
+        b.btnTake.setOnClickListener {
+            if (finished) return@setOnClickListener
+            finished = true
+            stopSound()
+            val app = applicationContext
+            val id = alarmId; val at = logicalAt
+            Thread { DoseActions.take(app, id, at) }.start()
+            finish()
+        }
+        b.btnSnooze.setOnClickListener { finishSnoozeFlow() }
         handleIntent(intent)
         startPulse()
     }
@@ -125,10 +139,29 @@ class RingingActivity : AppCompatActivity() {
         }
         b.tvRingingMeta.text = meta
         b.btnSnooze.text = "POSPONER ${Prefs.snoozeMin} MIN"
+        b.btnTake.text = "YA LA TOMÉ"
+        group = emptyList()
+        soundMuted = false
         b.tvClock.text = Adherence.formatTime(System.currentTimeMillis())
         handler.removeCallbacks(ticker)
         handler.post(ticker)
         scheduleLoopingSound()
+        val id = alarmId; val at = logicalAt; val baseDose = doseLabel
+        DbIo.run({
+            val alarm = Db.getAlarm(id)
+            if (alarm == null) emptyList() else DoseActions.groupAt(alarm, at, Adherence.indexLogs(Db.allLogs()))
+        }, { g ->
+            if (isFinishing || g.size <= 1) return@run
+            group = g
+            b.btnTake.text = "YA LAS TOMÉ (${g.size})"
+            val extras = g.filter { it.alarmId != id }
+            if (extras.isNotEmpty()) {
+                b.tvMed.text = medName
+                val also = extras.joinToString(", ") { it.medName }
+                b.tvDose.visibility = View.VISIBLE
+                b.tvDose.text = listOf(baseDose, "También: $also").filter { it.isNotBlank() }.joinToString(" · ")
+            }
+        })
     }
 
     private fun startPulse() {
@@ -209,8 +242,8 @@ class RingingActivity : AppCompatActivity() {
 
     /** El canal de notificación ya reproduce el tono una vez; a los 5,5 s la pantalla lo repite en bucle. */
     private fun scheduleLoopingSound() {
-        handler.postDelayed({
-            if (finished || player != null) return@postDelayed
+        val loop = Runnable {
+            if (finished || player != null || soundMuted) return@Runnable
             try {
                 val s = AlarmSounds.byKey(Prefs.soundKey)
                 val mp = MediaPlayer()
@@ -220,18 +253,48 @@ class RingingActivity : AppCompatActivity() {
                 mp.prepare()
                 mp.start()
                 player = mp
+                val durSec = Prefs.toneDurationSec
+                if (durSec > 0) {
+                    val stopR = Runnable { stopSound() }
+                    toneStop = stopR
+                    handler.postDelayed(stopR, durSec * 1000L)
+                }
             } catch (_: Exception) {
             }
-        }, 5500L)
+        }
+        handler.postDelayed(loop, 5500L)
     }
 
     private fun stopSound() {
+        toneStop?.let { handler.removeCallbacks(it) }
+        toneStop = null
         try {
             player?.stop()
             player?.release()
         } catch (_: Exception) {
         }
         player = null
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)) {
+            soundMuted = !soundMuted
+            if (soundMuted) stopSound() else scheduleLoopingSound()
+            Ui.toast(this, if (soundMuted) "Sonido silenciado (la alarma sigue activa)" else "Sonido activado")
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun finishSnoozeFlow() {
+        if (finished) return
+        finished = true
+        stopSound()
+        handler.removeCallbacks(ticker)
+        val app = applicationContext
+        val id = alarmId; val at = logicalAt
+        Thread { DoseActions.snooze(app, id, at) }.start()
+        finish()
     }
 
     private fun finishWithAction(action: String) {

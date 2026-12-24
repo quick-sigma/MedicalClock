@@ -3,6 +3,7 @@ package com.quicksigma.medicalclock
 import com.quicksigma.medicalclock.data.Adherence
 import com.quicksigma.medicalclock.data.Alarm
 import com.quicksigma.medicalclock.data.DoseLog
+import com.quicksigma.medicalclock.data.LogIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -28,15 +29,15 @@ class AdherenceTest {
     private fun log(alarmId: Long, scheduledAt: Long, action: String, actedAt: Long) =
         DoseLog(alarmId, 1L, "Med", "1 comprimido", scheduledAt, action, actedAt)
 
+    private val empty = LogIndex.EMPTY
+
     @Test
     fun occurrencesNeverStartBeforeAlarmCreation() {
-        // Alarma creada a las 18:00 con primera toma 08:00 cada 24 h:
-        // la toma de hoy a las 08:00 ya pasó antes de existir la alarma y no debe contarse.
         val created = local(2026, 12, 20, 18, 0)
         val a = alarm(createdAt = created)
         val dayStart = Adherence.startOfDay(created)
         val rangeEnd = local(2026, 12, 23, 0, 0)
-        val occ = Adherence.occurrences(a, dayStart - 2 * Adherence.DAY_MS, rangeEnd)
+        val occ = Adherence.occurrences(a, empty, dayStart - 2 * Adherence.DAY_MS, rangeEnd)
         assertEquals(listOf(local(2026, 12, 21, 8, 0), local(2026, 12, 22, 8, 0)), occ)
     }
 
@@ -44,17 +45,17 @@ class AdherenceTest {
     fun nextOccurrenceAdvancesEveryNDays() {
         val created = local(2026, 12, 20, 7, 0)
         val a = alarm(startMinute = 8 * 60, everyHours = 24, createdAt = created)
-        assertEquals(local(2026, 12, 20, 8, 0), Adherence.nextOccurrence(a, local(2026, 12, 20, 7, 30)))
-        assertEquals(local(2026, 12, 21, 8, 0), Adherence.nextOccurrence(a, local(2026, 12, 20, 8, 0)))
-        assertEquals(local(2026, 12, 21, 8, 0), Adherence.nextOccurrence(a, local(2026, 12, 20, 23, 59)))
+        assertEquals(local(2026, 12, 20, 8, 0), Adherence.nextOccurrence(a, empty, local(2026, 12, 20, 7, 30)))
+        assertEquals(local(2026, 12, 21, 8, 0), Adherence.nextOccurrence(a, empty, local(2026, 12, 20, 8, 0)))
+        assertEquals(local(2026, 12, 21, 8, 0), Adherence.nextOccurrence(a, empty, local(2026, 12, 20, 23, 59)))
 
         val b = alarm(startMinute = 8 * 60, everyHours = 8, createdAt = created)
-        assertEquals(local(2026, 12, 20, 16, 0), Adherence.nextOccurrence(b, local(2026, 12, 20, 8, 5)))
+        assertEquals(local(2026, 12, 20, 16, 0), Adherence.nextOccurrence(b, empty, local(2026, 12, 20, 8, 5)))
     }
 
     @Test
     fun statsCountTakenSkippedAndMissed() {
-        val created = local(2026, 12, 20, 7, 0) // día -3 respecto a 23-dic
+        val created = local(2026, 12, 20, 7, 0)
         val now = local(2026, 12, 23, 12, 0)
         val a = alarm(createdAt = created)
         val d20 = local(2026, 12, 20, 8, 0)
@@ -70,19 +71,18 @@ class AdherenceTest {
         assertEquals(4, st.expected)
         assertEquals(2, st.taken)
         assertEquals(1, st.skipped)
-        assertEquals(1, st.missed) // la de hoy 08:00 sin registro
+        assertEquals(1, st.missed) // la de hoy 08:00 sin registro (pasaron > 3 h)
         assertEquals(50, st.pct)
 
         val t = Adherence.treatmentStats(listOf(a), logs, now)
         assertEquals(50, t.total.pct)
-        assertEquals(0, t.streak) // hoy sin registro
+        assertEquals(0, t.streak)
         assertEquals(d21 + 90_000, t.lastTaken)
         assertEquals("missed", Adherence.statusOf(1, local(2026, 12, 23, 8, 0), idx, now))
     }
 
     @Test
     fun streakAndBestStreakWithPerfectDays() {
-        // Creada a las 09:00 con primera toma a las 08:00: la primera ocurrencia esperada es el día 19.
         val created = local(2026, 12, 18, 9, 0)
         val now = local(2026, 12, 23, 9, 0)
         val a = alarm(createdAt = created)
@@ -120,7 +120,7 @@ class AdherenceTest {
         val created = local(2026, 12, 20, 7, 0)
         val ended = local(2026, 12, 21, 12, 0)
         val a = alarm(createdAt = created, endedAt = ended)
-        val occ = Adherence.occurrences(a, 0L, local(2026, 12, 30, 0, 0))
+        val occ = Adherence.occurrences(a, empty, 0L, local(2026, 12, 30, 0, 0))
         assertEquals(listOf(local(2026, 12, 20, 8, 0), local(2026, 12, 21, 8, 0)), occ)
     }
 

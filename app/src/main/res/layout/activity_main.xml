@@ -133,21 +133,28 @@
 
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_marginTop="20dp">
     <TextView style="@style/T.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="EXPORTAR" />
-    <Button android:id="@+id/btnExportJson" style="@style/Widget.MC.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="EXPORTAR RESPALDO (JSON)" android:layout_marginTop="12dp"/>
+    <Button android:id="@+id/btnExportJson" style="@style/Widget.MC.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="EXPORTAR RESPALDO (ZIP CON FOTOS)" android:layout_marginTop="12dp"/>
     <Button android:id="@+id/btnExportCsv" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="EXPORTAR TOMAS (CSV)" android:layout_marginTop="8dp"/>
     <Button android:id="@+id/btnShareBackup" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="COMPARTIR RESPALDO COMO TEXTO" android:layout_marginTop="8dp"/>
-    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="El respaldo JSON incluye diagnósticos, tratamientos, alarmas y registro de tomas. El CSV de tomas sirve para Excel o para llevarlo a tu médico." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
+    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="El respaldo ZIP incluye diagnósticos, tratamientos, pautas, inventario, fotos y registro de tomas. El CSV sirve para Excel o para llevarlo a tu médico." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
 </LinearLayout>
 
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card_soft" android:padding="16dp" android:layout_marginTop="14dp">
     <TextView style="@style/T.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IMPORTAR" />
-    <Button android:id="@+id/btnImportJson" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IMPORTAR RESPALDO (JSON)" android:layout_marginTop="12dp"/>
-    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Al importar se reemplazan todos los diagnósticos, tratamientos, alarmas y registros actuales por los del archivo. Siempre se pide confirmación antes." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
+    <Button android:id="@+id/btnImportJson" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IMPORTAR RESPALDO (ZIP O JSON)" android:layout_marginTop="12dp"/>
+    <Button android:id="@+id/btnRestoreAuto" style="@style/Widget.MC.Button.Ghost.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RESTAURAR COPIA AUTOMÁTICA" android:layout_marginTop="8dp" android:visibility="gone"/>
+    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Al importar puedes reemplazar todo o agregar los datos a los actuales. Siempre se pide confirmación antes. La app guarda copias locales rotativas en su almacenamiento privado." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
+</LinearLayout>
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card_soft" android:padding="16dp" android:layout_marginTop="14dp">
+    <TextView style="@style/T.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RECETA Y FARMACIA" />
+    <Button android:id="@+id/btnRefillOrder" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GENERAR PEDIDO DE RECETA" android:layout_marginTop="12dp"/>
+    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Calcula cuánto reponer para 15, 30, 60 o 90 días según tu inventario y lo comparte como texto. No es una receta." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
 </LinearLayout>
 
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card_soft" android:padding="16dp" android:layout_marginTop="14dp">
     <TextView style="@style/T.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PRIVACIDAD" />
-    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sin cuentas, sin nube, sin rastreadores ni publicidad. Las búsquedas de referencia (Wikipedia, CIMA, openFDA) solo se hacen cuando tú las pides y envían únicamente el término buscado. Este respaldo es manual: la app no crea copias automáticas." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
+    <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sin cuentas, sin nube, sin rastreadores ni publicidad. Las búsquedas de referencia (Wikipedia, CIMA, openFDA) solo se hacen cuando tú las pides y envían únicamente el término buscado. Además de tus respaldos manuales, la app guarda hasta 5 copias locales rotativas en su almacenamiento privado (nunca salen del teléfono)." android:layout_marginTop="10dp" android:textSize="12.5sp"/>
     <TextView android:id="@+id/tvDataLegal" style="@style/T.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="VER AVISO LEGAL Y PRIVACIDAD" android:layout_marginTop="10dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
 </LinearLayout>
 
@@ -157,22 +164,24 @@
         </ScrollView>
     </FrameLayout>
 
+    <TextView android:id="@+id/undoBar" style="@style/T.Mono.Cyan" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card_soft" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:text="Registro guardado · DESHACER" android:gravity="center_vertical" android:visibility="gone" android:clickable="true" android:focusable="true"/>
+
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/stroke"/>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal" android:background="#040E22" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp">
-        <LinearLayout android:id="@+id/tabTreatments" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true">
+        <LinearLayout android:id="@+id/tabTreatments" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true" android:contentDescription="Tratamientos">
             <ImageView android:id="@+id/iconTreatments" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_book" android:tint="@color/cyan" android:contentDescription=""/>
             <TextView android:id="@+id/labelTreatments" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="TRATAMIENTOS" android:textColor="@color/ice" android:textSize="9sp" android:singleLine="true"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/tabAlarms" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true">
+        <LinearLayout android:id="@+id/tabAlarms" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true" android:contentDescription="Alarmas">
             <ImageView android:id="@+id/iconAlarms" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_clock" android:tint="@color/faint" android:contentDescription=""/>
             <TextView android:id="@+id/labelAlarms" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="ALARMAS" android:textColor="@color/faint" android:textSize="9sp" android:singleLine="true"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/tabStats" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true">
+        <LinearLayout android:id="@+id/tabStats" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true" android:contentDescription="Estadísticas">
             <ImageView android:id="@+id/iconStats" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chart" android:tint="@color/faint" android:contentDescription=""/>
             <TextView android:id="@+id/labelStats" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="ESTADÍSTICAS" android:textColor="@color/faint" android:textSize="9sp" android:singleLine="true"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/tabData" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true">
+        <LinearLayout android:id="@+id/tabData" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tab" android:clickable="true" android:focusable="true" android:contentDescription="Datos">
             <ImageView android:id="@+id/iconData" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_data" android:tint="@color/faint" android:contentDescription=""/>
             <TextView android:id="@+id/labelData" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="DATOS" android:textColor="@color/faint" android:textSize="9sp" android:singleLine="true"/>
         </LinearLayout>

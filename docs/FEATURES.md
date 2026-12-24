@@ -2,6 +2,8 @@
 
 Segunda pasada de investigación (23-dic-2026). Además de las apps generales de la revisión 1, se revisaron apps **open source** (MedTimer, Dosezy, Nexpill, PillMate, Flare Enough, Medic Log), especializadas en **inyecciones / GLP-1**, **PRN (según necesidad)**, **cuidadores y adultos mayores**, y las fichas/precios vigentes en Google Play, App Store, F-Droid, centros de ayuda y sitios oficiales. Objetivo: detectar funciones que otras apps cobran como premium para integrarlas **gratis, local-first, sin cuentas ni nube**, y mantener a MedicalClock liviana para teléfonos modestos.
 
+> **Estado de implementación (v1.1.0, dic-2026):** la **P1 completa** de la hoja de ruta de §4 ya está implementada y probada en la app: motor de pautas v2, tomas agrupadas, registro honesto, inventario/receta/pedido, formas farmacéuticas y rotación de inyecciones, informe PDF + respaldo ZIP/automático, widget/mosaico/notificación persistente, modo viaje + chequeo de confiabilidad y opciones de bienestar. Detalle técnico en [`ARQUITECTURA.md`](ARQUITECTURA.md) y pruebas en [`TESTING.md`](TESTING.md).
+
 ## 1. Panorama 2026: qué hacen las apps líderes y cómo cobran
 
 ### 1.1 Generales y de pago

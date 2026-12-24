@@ -2,10 +2,13 @@ package com.quicksigma.medicalclock.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.quicksigma.medicalclock.data.Backup
 import com.quicksigma.medicalclock.data.Db
 import com.quicksigma.medicalclock.data.DbIo
+import com.quicksigma.medicalclock.data.MedForm
 import com.quicksigma.medicalclock.data.TreatType
 import com.quicksigma.medicalclock.data.Treatment
 import com.quicksigma.medicalclock.databinding.ActivityTreatmentEditBinding
@@ -20,6 +23,7 @@ class TreatmentEditActivity : AppCompatActivity() {
     private var medSourceUrl: String? = null
     private var medLeafletUrl: String? = null
     private var medSummary: String = ""
+    private var form: String = MedForm.COMPRIMIDO
     private var lookupThread: Thread? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +39,7 @@ class TreatmentEditActivity : AppCompatActivity() {
         b.tvMedSource.setOnClickListener { medSourceUrl?.let { Ui.openUrl(this, it) } }
         b.tvLeaflet.setOnClickListener { medLeafletUrl?.let { Ui.openUrl(this, it) } }
         b.btnSave.setOnClickListener { save() }
+        b.tvForm.setOnClickListener { pickForm() }
 
         if (treatmentId > 0) {
             DbIo.run({ Db.getTreatment(treatmentId) }) { t ->
@@ -52,6 +57,8 @@ class TreatmentEditActivity : AppCompatActivity() {
                 b.etActive.setText(t.medActive)
                 b.etPresentation.setText(t.medPresentation)
                 b.etLab.setText(t.medLab)
+                form = t.form.ifBlank { MedForm.COMPRIMIDO }
+                b.tvForm.text = MedForm.label(form)
                 medSource = t.medSource
                 medSourceUrl = t.medSourceUrl
                 medLeafletUrl = t.medLeafletUrl
@@ -64,8 +71,23 @@ class TreatmentEditActivity : AppCompatActivity() {
         }
     }
 
+    private fun pickForm() {
+        val labels = MedForm.ALL.map { MedForm.label(it) }.toTypedArray()
+        val idx = MedForm.ALL.indexOf(form).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Forma farmacéutica")
+            .setSingleChoiceItems(labels, idx) { d, which ->
+                form = MedForm.ALL[which]
+                b.tvForm.text = MedForm.label(form)
+                d.dismiss()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
     private fun applyTypeUi() {
         Ui.typeChip(b.tvTypeChip, type)
+        b.tvForm.text = MedForm.label(form)
         b.containerMed.visibility = if (type == TreatType.MEDICAMENTO) View.VISIBLE else View.GONE
         when (type) {
             TreatType.MEDICAMENTO -> {
@@ -159,6 +181,7 @@ class TreatmentEditActivity : AppCompatActivity() {
                     medSource = if (isMed) medSource else null,
                     medSourceUrl = if (isMed) medSourceUrl else null,
                     medLeafletUrl = if (isMed) medLeafletUrl else null,
+                    form = if (isMed) form else MedForm.COMPRIMIDO,
                 )
                 Db.updateTreatment(updated)
                 treatmentId
@@ -172,10 +195,12 @@ class TreatmentEditActivity : AppCompatActivity() {
                         medSourceUrl = if (isMed) medSourceUrl else null,
                         medLeafletUrl = if (isMed) medLeafletUrl else null,
                         createdAt = 0, updatedAt = 0,
+                        form = if (isMed) form else MedForm.COMPRIMIDO,
                     )
                 )
             }
         }, { savedId ->
+            DbIo.run({ Backup.autoBackup(applicationContext, force = true) })
             Ui.toast(this, "Tratamiento guardado")
             if (intent.getLongExtra("treatment_id", -1L) <= 0 && savedId > 0) {
                 startActivity(Intent(this, TreatmentDetailActivity::class.java).putExtra("treatment_id", savedId))

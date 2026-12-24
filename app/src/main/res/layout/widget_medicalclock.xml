@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_widget"
+    android:padding="14dp">
+    <TextView
+        android:id="@+id/tvWidgetLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/mono_medium"
+        android:text="PRÓXIMA TOMA"
+        android:textColor="#7EE3FF"
+        android:textSize="10sp"
+        android:letterSpacing="0.12"
+        android:singleLine="true"
+        android:ellipsize="end" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+        <TextView
+            android:id="@+id/tvWidgetTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/mono_bold"
+            android:text="08:00"
+            android:textColor="#EDF3FF"
+            android:textSize="28sp"
+            android:includeFontPadding="false" />
+        <TextView
+            android:id="@+id/tvWidgetMed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:fontFamily="@font/instrument_semibold"
+            android:text="Losartán 50 mg"
+            android:textColor="#EDF3FF"
+            android:textSize="15sp"
+            android:maxLines="2"
+            android:ellipsize="end" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/tvWidgetDose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/instrument_regular"
+        android:text="1 comprimido"
+        android:textColor="#8FA6CC"
+        android:textSize="12sp"
+        android:layout_marginTop="2dp"
+        android:singleLine="true"
+        android:ellipsize="end" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="8dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/mono_medium"
+            android:text="ABRIR MEDICALCLOCK"
+            android:textColor="#7EE3FF"
+            android:textSize="9.5sp"
+            android:letterSpacing="0.08" />
+        <TextView
+            android:id="@+id/btnWidgetTake"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip_cyan"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:fontFamily="@font/mono_bold"
+            android:text="YA LA TOMÉ"
+            android:textColor="#7EE3FF"
+            android:textSize="11sp"
+            android:includeFontPadding="false" />
+    </LinearLayout>
+</LinearLayout>

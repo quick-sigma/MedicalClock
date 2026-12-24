@@ -22,7 +22,7 @@
         android:usesCleartextTraffic="false">
 
         <activity
-            android:screenOrientation="portrait" android:name=".ui.MainActivity" android:exported="true">
+            android:screenOrientation="portrait" android:name=".ui.MainActivity" android:launchMode="singleTop" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -52,6 +52,20 @@
             android:screenOrientation="portrait" android:name=".ui.SettingsActivity" android:exported="false" />
         <activity
             android:screenOrientation="portrait"
+            android:name=".ui.AlarmEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:screenOrientation="portrait"
+            android:name=".ui.InventoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:screenOrientation="portrait"
+            android:name=".ui.ReliabilityActivity"
+            android:exported="false" />
+        <activity
+            android:screenOrientation="portrait"
             android:name=".ui.RingingActivity"
             android:exported="false"
             android:excludeFromRecents="true"
@@ -61,6 +75,41 @@
 
         <receiver android:name=".alarm.AlarmReceiver" android:exported="false" />
         <receiver android:name=".alarm.DoseActionReceiver" android:exported="false" />
+        <receiver android:name=".alarm.TestAlarmReceiver" android:exported="false" />
+
+        <receiver
+            android:name=".widget.MedicalClockWidgetProvider"
+            android:exported="true"
+            android:label="MedicalClock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.MedicalClockTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_clock"
+            android:label="MedicalClock"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="false" />
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <receiver android:name=".alarm.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

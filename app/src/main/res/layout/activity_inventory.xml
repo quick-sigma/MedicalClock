@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:scrollbars="none">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="36dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageButton android:id="@+id/btnBack" style="@style/Widget.MC.IconButton" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_back" android:tint="@color/ice" android:contentDescription="Volver" android:layout_marginStart="-10dp" />
+            <TextView android:id="@+id/tvMode" style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="INVENTARIO Y RECETA" android:layout_marginStart="4dp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/tvTitle" style="@style/T.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Inventario" android:layout_marginTop="12dp"/>
+        <TextView android:id="@+id/tvSummary" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Registra existencias, receta y farmacia para recibir avisos locales de stock y caducidad." android:layout_marginTop="6dp"/>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="UNIDAD (EJ. COMPRIMIDOS, ML, GOTAS)" android:layout_marginTop="18dp"/>
+        <EditText android:id="@+id/etUnit" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Se infiere de la forma farmacéutica" android:layout_marginTop="6dp" android:inputType="text" android:singleLine="true"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CANTIDAD ACTUAL" />
+                <EditText android:id="@+id/etQuantity" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="30" android:layout_marginTop="6dp" android:inputType="numberDecimal" android:singleLine="true"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="REPONER (SUMA)" />
+                <EditText android:id="@+id/etRefill" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="30" android:layout_marginTop="6dp" android:inputType="numberDecimal" android:singleLine="true"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="AVISO STOCK BAJO (≤)" />
+                <EditText android:id="@+id/etLowThreshold" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="5" android:layout_marginTop="6dp" android:inputType="numberDecimal" android:singleLine="true"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="DÍAS TRAS ABRIR" />
+                <EditText android:id="@+id/etPostOpenDays" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Opcional (ej. 28)" android:layout_marginTop="6dp" android:inputType="number" android:singleLine="true"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CADUCIDAD" android:layout_marginTop="14dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/tvExpiry" style="@style/T.Mono" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sin fecha" android:background="@drawable/bg_input" android:padding="14dp" android:textSize="14sp" android:textColor="@color/ice" android:clickable="true" android:focusable="true"/>
+            <TextView android:id="@+id/tvClearExpiry" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIMPIAR" android:layout_marginStart="8dp" android:visibility="gone"/>
+        </LinearLayout>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ABIERTA EL (PARA GOTAS, INSULINA, JARABES)" android:layout_marginTop="12dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/tvOpened" style="@style/T.Mono" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sin fecha" android:background="@drawable/bg_input" android:padding="14dp" android:textSize="14sp" android:textColor="@color/ice" android:clickable="true" android:focusable="true"/>
+            <TextView android:id="@+id/tvClearOpened" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LIMPIAR" android:layout_marginStart="8dp" android:visibility="gone"/>
+        </LinearLayout>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="¿CUÁNDO AVISAR?" android:layout_marginTop="14dp"/>
+        <LinearLayout android:id="@+id/containerAlertMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp"/>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="FOTO DE LA CAJA (LOCAL)" android:layout_marginTop="16dp"/>
+        <ImageView android:id="@+id/ivPhoto" android:layout_width="match_parent" android:layout_height="150dp" android:layout_marginTop="6dp" android:scaleType="centerCrop" android:background="@drawable/bg_card_soft" android:visibility="gone" android:contentDescription="Foto de la caja del medicamento"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/btnPickPhoto" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ELEGIR FOTO" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+            <TextView android:id="@+id/btnRemovePhoto" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="QUITAR FOTO" android:textColor="@color/pink" android:layout_marginStart="8dp" android:visibility="gone" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+        </LinearLayout>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RECETA" android:layout_marginTop="16dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.6" android:orientation="vertical">
+                <EditText android:id="@+id/etRx" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nº de receta" android:layout_marginTop="0dp" android:inputType="text" android:singleLine="true"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <EditText android:id="@+id/etRefills" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Repeticiones" android:layout_marginTop="0dp" android:inputType="number" android:singleLine="true"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="MÉDICO" android:layout_marginTop="12dp"/>
+        <EditText android:id="@+id/etDoctorName" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre (opcional)" android:layout_marginTop="6dp" android:inputType="textCapWords" android:singleLine="true"/>
+        <EditText android:id="@+id/etDoctorPhone" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Teléfono (opcional)" android:layout_marginTop="6dp" android:inputType="phone" android:singleLine="true"/>
+
+        <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="FARMACIA" android:layout_marginTop="12dp"/>
+        <EditText android:id="@+id/etPharmacyName" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre (opcional)" android:layout_marginTop="6dp" android:inputType="textCapWords" android:singleLine="true"/>
+        <EditText android:id="@+id/etPharmacyPhone" style="@style/Widget.MC.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Teléfono (opcional)" android:layout_marginTop="6dp" android:inputType="phone" android:singleLine="true"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/btnCallDoctor" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LLAMAR AL MÉDICO" android:visibility="gone" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+            <TextView android:id="@+id/btnCallPharmacy" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LLAMAR A LA FARMACIA" android:layout_marginStart="10dp" android:visibility="gone" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+        </LinearLayout>
+
+        <Button android:id="@+id/btnSave" style="@style/Widget.MC.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GUARDAR INVENTARIO" android:layout_marginTop="18dp"/>
+        <Button android:id="@+id/btnOrder" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PEDIDO DE RECETA" android:layout_marginTop="8dp"/>
+        <Button android:id="@+id/btnDelete" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ELIMINAR INVENTARIO" android:layout_marginTop="8dp" android:textColor="@color/pink" android:visibility="gone"/>
+        <TextView style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="El inventario es una ayuda local de registro. No es una receta ni reemplaza las indicaciones de tu profesional o farmacia." android:layout_marginTop="12dp" android:gravity="center" android:textSize="11.5sp" android:textColor="@color/faint"/>
+    </LinearLayout>
+</ScrollView>

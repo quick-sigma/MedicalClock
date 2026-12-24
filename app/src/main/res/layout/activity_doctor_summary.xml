@@ -21,13 +21,16 @@
     </LinearLayout>
 <TextView android:id="@+id/tvTitle" style="@style/T.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Resumen para tu médico" android:layout_marginTop="14dp"/>
 <TextView android:id="@+id/tvIntro" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Generado en tu teléfono a partir de tu registro autoreportado. Tú decides a quién mostrarlo." android:layout_marginTop="8dp"/>
+<LinearLayout android:id="@+id/containerRange" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_marginTop="16dp">
     <TextView android:id="@+id/tvReport" style="@style/T.Mono" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:lineSpacingMultiplier="1.45" android:textIsSelectable="true"/>
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp">
-    <Button android:id="@+id/btnShare" style="@style/Widget.MC.Button.Primary" android:layout_width="0dp" android:layout_height="wrap_content" android:text="COMPARTIR" android:layout_weight="1"/>
-    <Space android:layout_width="10dp" android:layout_height="1dp"/>
-    <Button android:id="@+id/btnCopy" style="@style/Widget.MC.Button.Ghost" android:layout_width="0dp" android:layout_height="wrap_content" android:text="COPIAR TEXTO" android:layout_weight="1"/>
+    <Button android:id="@+id/btnShare" style="@style/Widget.MC.Button.Primary" android:layout_width="0dp" android:layout_height="wrap_content" android:text="COMPARTIR" android:textSize="10.5sp" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_weight="1"/>
+    <Space android:layout_width="8dp" android:layout_height="1dp"/>
+    <Button android:id="@+id/btnPdf" style="@style/Widget.MC.Button.Ghost" android:layout_width="0dp" android:layout_height="wrap_content" android:text="PDF" android:textSize="10.5sp" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_weight="1"/>
+    <Space android:layout_width="8dp" android:layout_height="1dp"/>
+    <Button android:id="@+id/btnCopy" style="@style/Widget.MC.Button.Ghost" android:layout_width="0dp" android:layout_height="wrap_content" android:text="COPIAR" android:textSize="10.5sp" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_weight="1"/>
 </LinearLayout>
 <TextView android:id="@+id/tvNote" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Documento de apoyo para la consulta. No es un registro clínico oficial ni un dispositivo médico." android:layout_marginTop="14dp" android:textSize="11.5sp" android:textColor="@color/faint"/>
 

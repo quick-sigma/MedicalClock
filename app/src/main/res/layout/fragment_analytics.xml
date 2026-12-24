@@ -73,12 +73,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="26dp">
+        <LinearLayout android:id="@+id/sealsHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="26dp">
             <TextView style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SELLOS DE CONSTANCIA" />
             <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
             <TextView android:id="@+id/tvSealsCount" style="@style/T.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
-        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:scrollbars="none">
+        <HorizontalScrollView android:id="@+id/sealsScroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:scrollbars="none">
             <LinearLayout android:id="@+id/containerSeals" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal"/>
         </HorizontalScrollView>
 

@@ -52,6 +52,16 @@
     <TextView android:id="@+id/tvNoAlarms" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sin alarmas. Agrega una para que el teléfono te avise." android:layout_marginTop="8dp"/>
     <LinearLayout android:id="@+id/containerAlarms" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp"/>
 
+        <LinearLayout android:id="@+id/cardInventory" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp" android:layout_marginTop="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView style="@style/T.Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="INVENTARIO Y RECETA" />
+                <Space android:layout_width="1dp" android:layout_height="1dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/btnInventoryEdit" style="@style/T.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="EDITAR" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+            </LinearLayout>
+            <ImageView android:id="@+id/ivMedPhoto" android:layout_width="match_parent" android:layout_height="130dp" android:layout_marginTop="10dp" android:scaleType="centerCrop" android:background="@drawable/bg_card_soft" android:visibility="gone" android:contentDescription="Foto de la caja del medicamento"/>
+            <TextView android:id="@+id/tvInventory" style="@style/T.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="12.5sp"/>
+        </LinearLayout>
+
         <Button android:id="@+id/btnOpenStats" style="@style/Widget.MC.Button.Ghost" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="VER ESTADÍSTICAS Y CALENDARIO" android:layout_marginTop="16dp"/>
 </LinearLayout>
 

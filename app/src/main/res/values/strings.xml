@@ -8,4 +8,5 @@
     <string name="legal_accept">Entendido</string>
     <string name="disclaimer_short">Registro personal y recordatorio local. No es dispositivo médico ni reemplaza indicación profesional.</string>
     <string name="ref_med_note">Información de referencia sin efectos secundarios. Los efectos adversos y precauciones están en el prospecto oficial.</string>
+    <string name="widget_desc">Próxima toma y registro rápido</string>
 </resources>

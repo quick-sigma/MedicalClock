@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="med_photos" path="med_photos/" />
+    <cache-path name="reports" path="reports/" />
+    <cache-path name="export" path="export/" />
+</paths>

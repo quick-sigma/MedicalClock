@@ -1,6 +1,6 @@
 # MedicalClock
 
-**Tu central de tratamiento.** Un reloj-alarma médico 100 % local para Android: diagnósticos, medicamentos con su información de referencia, indicaciones, consejos, alarmas, adherencia con calendario de calor, estadísticas para tu médico y respaldo/restauración de tus datos.
+**Tu central de tratamiento.** Un reloj-alarma médico 100 % local para Android: diagnósticos, medicamentos con información de referencia, indicaciones y consejos; **pautas de alarma avanzadas**; registro honesto de tomas; inventario, receta y pedido de farmacia; rotación de inyecciones; estadísticas con calendario de calor; **informe PDF nativo**; respaldo ZIP con fotos; widget, mosaico rápido y mucho más.
 
 Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo vive solo en tu teléfono.
 
@@ -10,15 +10,30 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
   </a>
   &nbsp;
   <a href="https://github.com/quick-sigma/MedicalClock/releases/latest">
-    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.0.0-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
+    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.1.0-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
   </a>
   &nbsp;
   <img src="https://img.shields.io/badge/License-MIT-EDF3FF?style=for-the-badge&labelColor=050D22" alt="MIT">
 </p>
 
-> **Con Obtainium** recibes actualizaciones automáticas del APK desde las releases de GitHub. El enlace de la insignia abre Obtainium con la app precargada ([deep link oficial](https://wiki.obtainium.imranr.dev/deep_links)); también puedes añadir a mano la URL del repositorio: `https://github.com/quick-sigma/MedicalClock`.
+> **Con Obtainium** recibes actualizaciones automáticas del APK desde las releases de GitHub. El enlace de la insignia abre Obtainium con la app precargada ([deep link oficial](https://wiki.obtainium.imranr.dev/deep_links)); también puedes añadir a mano `https://github.com/quick-sigma/MedicalClock`.
 
 ![Inicio de MedicalClock](docs/capturas/01-inicio.webp)
+
+## Novedades de la versión 1.1.0
+
+- **Motor de pautas v2**: cada N horas (con ventana diaria y opción flotante desde la última toma), **horas fijas** con etiqueta y dosis por horario, cada N días, **planes por pasos** (escalada/descenso/titulación, por días o número de dosis), días de la semana, **ciclo activo/pausa**, fecha de inicio y fin de curso.
+- **Formas farmacéuticas** (comprimido, cápsula, jarabe, gotas, inyección/pluma, inhalador, aerosol, parche, crema, sobre) y **unidades por dosis** con fracciones (0,5; 0,25).
+- **Tomas agrupadas**: “Tomar todas” cuando varias tomas coinciden a la misma hora.
+- **Registro honesto**: tomada / **saltada con motivo** (los motivos justificados no cortan la racha), **corregir hora conservando la original**, quién administró, nota, **sitio de inyección sugerido**, **deshacer 5 s**, umbrales configurables de “tarde” y “omitida”.
+- **Recordatorios que insisten**: repetición automática a los 5 y/o 10 min si no confirmas; teclas de volumen silencian la alarma; gesto atrás pospone; duración del tono configurable.
+- **Inventario y receta**: stock con descuento automático, “Reponer”, proyección de agotamiento, avisos locales de stock bajo/caducidad (también **consumo tras apertura**), nº de receta y repeticiones, médico y farmacia con llamada en un toque, **foto de la caja** y **pedido de receta** para 15/30/60/90 días.
+- **Informe PDF nativo** con rango de fechas (Todo / 7 / 30 / 90 días), además de compartir y copiar.
+- **Respaldo ZIP con fotos**, importación con **reemplazar todo o agregar a lo actual**, **copias automáticas locales rotativas** restaurables.
+- **Widget de inicio**, **mosaico de ajustes rápidos** (próxima toma), **notificación persistente opcional** (silenciosa).
+- **Modo viaje** (al cambiar de zona horaria: hora local u momento original) y **Chequeo de confiabilidad** con alarma de prueba en 1 minuto.
+- **Bienestar**: opción para ocultar rachas y sellos; umbral de gracia antes de marcar una toma como omitida.
+- **Versión debug en paralelo** (`com.quicksigma.medicalclock.debug`): para probar sin tocar tus datos.
 
 ## Capturas
 
@@ -32,122 +47,115 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 
 ## Qué hace
 
-### Pestaña 1 · Tratamientos — “Tu central de tratamiento”
-- **Diagnósticos**: nombre y fecha de declaración opcionales; descripción general buscada en **Wikipedia en español** cuando tú lo pides (o escrita a mano), con fuente y enlace.
-- **Tratamientos** dentro de cada diagnóstico, de tres tipos: **Indicación**, **Medicamento** o **Consejo**.
-- **Medicamento**: nombre, principio activo, presentación/dosis y laboratorio. “Buscar medicamento” consulta **CIMA (AEMPS, España)** → si no está disponible, **openFDA (EE. UU.)** → si no, un resumen de **Wikipedia** con las frases de efectos secundarios/contraindicaciones filtradas. La información es de referencia, editable, con enlace a la fuente y al **prospecto oficial**.
-- **Hoy**: todas las tomas programadas (de tratamientos y alarmas individuales) con estado y confirmación **“Marcar tomada”** / **“Deshacer registro”**.
-- **Últimas tomas** y salvaguarda de alarmas: al abrir la app se reprograman las alarmas activas.
+### Pestaña 1 · Tratamientos e Inicio
+- **Diagnósticos** con descripción opcional buscada en **Wikipedia en español** bajo pedido.
+- **Tratamientos**: Indicación, Medicamento o Consejo. En Medicamento se guarda **forma farmacéutica**, principio activo, presentación y laboratorio; “Buscar medicamento” consulta **CIMA (AEMPS)** → **openFDA** → **Wikipedia** con enlace al prospecto oficial.
+- **Inicio**: próxima toma con cuenta regresiva; **Hoy** agrupado por horario con “TOMAR TODAS” y acciones rápidas; toca una toma para abrir la **hoja de registro** (tomada, saltada con motivo, corregir hora, quién, nota, sitio de inyección, quitar). **DESHACER** durante 5 s en la barra inferior.
+- **Detalle del tratamiento**: ficha de referencia, alarmas con su pauta y próxima toma, e **Inventario y receta** (stock, caducidad, consumo tras apertura, receta, médico/farmacia, foto local).
 
-### Pestaña 2 · Alarmas — “Tus alarmas”
-- **Alarmas individuales** para vitaminas, tomas puntuales o cualquier recordatorio, sin crear un diagnóstico ni tratamiento: nombre, dosis, cada N horas (1–72) y primera toma.
-- **Alarmas de tus tratamientos** listadas aparte, con pausa/activación, edición y acceso al tratamiento.
-- La primera vez que creas una alarma individual aparece **un aviso único** (“También puedes llevar tu tratamiento completo en la pestaña Tratamientos”).
+### Pestaña 2 · Alarmas
+- **Alarmas individuales** (vitaminas, tomas puntuales) sin tratamiento, y alarmas de tus tratamientos.
+- Editor de alarma en pantalla completa y sin ruido: dosis, forma, frecuencia (4 modos) y **Opciones avanzadas** plegables: días de la semana, ventana diaria, intervalo flotante, ciclo activo/pausa, unidades por dosis, inicio y término.
+- **Planes por pasos**: la app solo registra la pauta que copias de tu profesional; nunca sugiere dosis.
+- Aviso único la primera vez que creas una alarma individual.
 
 ### Pestaña 3 · Estadísticas
-- **Adherencia total, últimos 7 días y últimos 30 días** con barra de color (verde ≥ 90 %, ámbar ≥ 70 %, rosa por debajo).
-- **Por medicamento**: porcentaje, barra, tomadas/saltadas/sin registro, 7 y 30 días, racha y última toma.
-- **Calendario de adherencia (heatmap mensual)**: verde = todas tomadas; ámbar = parcial; rosa = saltada o sin registro; borde cian = hoy; azul = programadas. Toca un día para ver cada toma y **marcar tomada, saltar o quitar registro**.
-- **Sellos de constancia** (gamificación ligera): Primer sello, Tres noches, Semana entera, Quincena, Pulso firme, Un mes de piedra, Cien tomas.
-- **Resumen para tu médico**: texto de adherencia autoreportada, listo para **compartir** (hoja de compartir de Android) o copiar; incluye diagnósticos, tratamientos, medicación, alarmas y estadísticas.
+- Adherencia total, 7 y 30 días; por medicamento; racha y última toma (ocultables en Ajustes → Bienestar).
+- **Calendario de adherencia mensual** editable por día; toca una toma para abrir la hoja de registro.
+- **Sellos de constancia** (opcionales) y **Resumen para tu médico**: rango Todo/7/30/90 días, **PDF nativo**, compartir y copiar.
+- Estados respetuosos: “Tomada tarde” según umbral, “Saltada (justificada)”, “Pendiente” dentro del margen de gracia.
 
 ### Pestaña 4 · Datos
-- **Exportar respaldo JSON** (diagnósticos, tratamientos, alarmas y registro de tomas), **exportar tomas CSV** (para Excel o tu médico), **compartir respaldo como texto** e **importar respaldo** con confirmación previa.
-- Aviso de privacidad y aviso legal.
+- **Exportar respaldo ZIP con fotos**, exportar tomas CSV (con motivo, quién, nota y sitio), compartir respaldo como texto.
+- **Importar respaldo ZIP o JSON** eligiendo **Reemplazar todo** o **Agregar a lo actual** (remapeo de IDs).
+- **Restaurar copia automática** (la app guarda hasta 5 copias locales rotativas en su almacenamiento privado; se activa/desactiva en Ajustes).
+- **Generar pedido de receta** (15/30/60/90 días) listo para compartir.
 
-### Alarmas y notificaciones
-- Recordatorios exactos con `AlarmManager.setAlarmClock` (y respaldo `setAndAllowWhileIdle` si no hay permiso de alarmas exactas).
-- Programación **“cada N horas desde la primera toma”**, con próxima toma visible y reprogramación automática tras reinicio, cambio de hora/zona o actualización de la app.
-- **Notificación de alta prioridad** con acciones **“Ya la tomé”** y **“Posponer N min”** (5/10/15 min configurable), versión pública genérica para pantalla bloqueada y **replicado nativo a smartwatch** (Wear OS y relojes que reflejan notificaciones de Android; las acciones viajan con la notificación).
-- **Pantalla de alarma** a pantalla completa sobre el bloqueo: hora, medicamento, dosis, **esfera armilar 3D en puntillismo** como artefacto antiguo.
-  - En teléfonos con **giroscopio** físico la esfera sigue el giro real del teléfono.
-  - Sin giroscopio (como el Redmi A1+ de pruebas): se inclina con el **acelerómetro**, gira sola lentamente y se puede **arrastrar con el dedo**.
-- **Sonidos configurables** y agradables: *Amanecer* (kalimba cálida), *Pulso* (campana suave a dos tonos) y *Cristal* (campanillas), con botón **Probar**, más vibración. La pantalla repite el tono en bucle tras el primer aviso.
-- **Pulso** de anillos alrededor de la esfera activable/desactivable; la esfera sigue activa aunque el pulso esté apagado.
-
-### Bienvenida (sin tutoriales)
-- **Stepper de 5 pasos** con ilustraciones originales (grabado puntillista): central de tratamiento → alarmas individuales → adherencia → **exporta e importa** → reporte para tu médico, privacidad y aviso legal.
-- Los avisos contextuales (permisos, aviso único de alarmas, estados vacíos con acción) enseñan el resto sobre la marcha.
+### Recordatorios, plataforma y ahorro de batería
+- `AlarmManager.setAlarmClock` (o `setAndAllowWhileIdle` si falta permiso de alarmas exactas); reprogramación tras reinicio, cambio de hora, zona horaria (según **Modo viaje**) y actualización.
+- Notificación de alta prioridad con acciones **Ya la tomé / Tomar todas / Posponer N min**, versión pública genérica para pantalla bloqueada y **puente nativo a smartwatch**. Si no confirmas, **repite a los 5 y/o 10 min**.
+- **Pantalla de alarma** a pantalla completa sobre bloqueo con **esfera armilar 3D en puntillismo**: giroscopio si existe; si no, acelerómetro + giro suave + arrastre. Teclas de volumen silencian; atrás pospone; tono en bucle o 30/60 s.
+- **Widget de inicio** (próxima toma + “Ya la tomé” si está pendiente), **mosaico de ajustes rápidos** y **notificación persistente** discreta opcional.
+- **Ajustes**: 3 sonidos con prueba, posponer 5/10/15 min, pulso, repetición de avisos, duración del tono, umbrales de tarde/omitida, zona horaria, bienestar, respaldo automático, **Chequeo de confiabilidad** (permisos, batería, autostart y alarma de prueba en 1 minuto).
 
 ## Privacidad y legal (resumen)
-- 100 % local: SQLite en el sandbox de la app; sin cuentas, nube, analítica ni anuncios; respaldo del sistema desactivado (`allowBackup=false`).
+- 100 % local: SQLite en el sandbox de la app; sin cuentas, nube, analítica ni anuncios; `allowBackup=false`.
 - Internet solo para búsquedas explícitas (Wikipedia, CIMA, openFDA) enviando únicamente el término buscado.
-- **No es un dispositivo médico** (Chile: guía SaMD del ISP y Decreto 25/2026): no diagnostica, no prescribe ni sugiere tratamientos; es un registro personal y recordatorio. Detalle completo y fuentes en [`docs/LEGAL.md`](docs/LEGAL.md).
-- Sobre “sin efectos secundarios”: se muestran solo datos de referencia (principio activo, presentación, laboratorio, registro) y siempre se enlaza al **prospecto/ficha oficial** donde están los efectos adversos y precauciones. No se oculta información de seguridad: se evita el sesgo en la ficha y se deriva a la fuente oficial.
+- **No es un dispositivo médico** (Chile: guía SaMD del ISP y Decreto 25/2026): no diagnostica, no prescribe, no sugiere dosis; es un registro personal y recordatorio. Detalle y fuentes en [`docs/LEGAL.md`](docs/LEGAL.md).
+- El inventario y el pedido de receta son ayudas de registro; no son recetas ni reemplazan a tu profesional o farmacia.
 
 ## Instalar
-1. **Obtainium (recomendado para actualizaciones)**: pulsa la insignia de arriba o añade `https://github.com/quick-sigma/MedicalClock` como fuente. Requiere instalar [Obtainium](https://github.com/ImranR98/Obtainium/releases).
-2. **APK directo**: descarga `MedicalClock-v1.0.0.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest) y ábrelo (permite “Instalar apps desconocidas” para el navegador/gestor).
-3. Alternativa por ADB: `adb install -r MedicalClock-v1.0.0.apk`.
+1. **Obtainium (recomendado)**: pulsa la insignia de arriba o añade `https://github.com/quick-sigma/MedicalClock` como fuente.
+2. **APK directo**: descarga `MedicalClock-v1.1.0.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
+3. ADB: `adb install -r MedicalClock-v1.1.0.apk`.
 
-Requisitos: **Android 8.0+** (probado en Android 12; `minSdk 23`, `targetSdk 35`). APK release: **2,74 MiB**.
+Requisitos: **Android 8.0+** (`minSdk 23`, `targetSdk 35`).
+
+### Versión debug (para probar sin tocar tus datos)
+La build debug se instala **en paralelo** como *MedicalClock Debug* (`com.quicksigma.medicalclock.debug`), con su propia base de datos. Sirve para las pruebas automatizadas y para probar cambios sin riesgo para la app personal:
+
+```bash
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
 ### Permisos
 | Permiso | Para qué |
 |---|---|
-| `POST_NOTIFICATIONS` (Android 13+) | Mostrar recordatorios y alarmas. |
-| `SCHEDULE_EXACT_ALARM` | Alarmas exactas (Android 12+; en Android 14+ se concede en Ajustes). Sin él se usa mejor esfuerzo. |
-| `RECEIVE_BOOT_COMPLETED` | Reprogramar alarmas tras reiniciar. |
+| `POST_NOTIFICATIONS` (Android 13+) | Recordatorios y alarmas. |
+| `SCHEDULE_EXACT_ALARM` | Alarmas exactas (Android 12+). |
+| `RECEIVE_BOOT_COMPLETED` | Reprogramar tras reiniciar. |
 | `VIBRATE`, `WAKE_LOCK` | Vibración y despertar pantalla en la alarma. |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Botón opcional en Ajustes para quitar optimización de batería (MIUI y otros). |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Botón opcional en Ajustes/Confiabilidad. |
 | `INTERNET` | Solo búsquedas explícitas (Wikipedia, CIMA, openFDA). |
 
 ### Notas MIUI / fabricantes chinos
-En MIUI (Xiaomi/Redmi) habilita en Ajustes de la app: **Notificaciones**, **Alarmas y recordatorios**, **Mostrar ventanas emergentes mientras se ejecuta en segundo plano** (para que la pantalla de alarma se abra sola con el teléfono bloqueado) y **Autostart**; quita la optimización de batería desde la pestaña Ajustes de MedicalClock (botón “Quitar optimización de batería” / “Autostart MIUI”). La notificación con sonido, vibración y acciones funciona aunque no actives las ventanas emergentes.
+Activa **Notificaciones**, **Alarmas y recordatorios**, **Mostrar ventanas emergentes en segundo plano** y **Autostart**; quita la optimización de batería. El **Chequeo de confiabilidad** te lleva a cada ajuste y prueba una alarma real en 1 minuto.
 
-## Rendimiento medido
-En un Redmi A1+ (MT6761, 4 núcleos, 1,8 GB RAM, Android 12/60 Hz) con el APK release firmado: **APK 2,74 MiB**, **arranque en frío ≈ 861 ms** (mediana de 3 corridas), **PSS ≈ 52 MiB**, **0,94 % de frames janky** en scroll (320 frames, p99 16 ms) y **base SQLite de 48 KB** con datos de demo. Metodología y detalles en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
-
-## Compilar
-Requisitos: JDK 17, Android SDK con plataforma 35 y build-tools 35.0.0. El wrapper de Gradle incluido descarga Gradle 8.11.1.
+## Compilar y probar
+Requisitos: JDK 17, Android SDK 35 y build-tools 35.0.0. El wrapper incluido descarga Gradle 8.11.1.
 
 ```bash
 git clone https://github.com/quick-sigma/MedicalClock.git
 cd MedicalClock
-
-# Debug
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-
-# Release firmado
-export MC_KEYSTORE_FILE=/ruta/release.jks
-export MC_KEYSTORE_PASSWORD=...
-export MC_KEY_ALIAS=medicalclock
-export MC_KEY_PASSWORD=...
-./gradlew assembleRelease
+./gradlew test                       # 30 pruebas unitarias JVM
+./gradlew connectedDebugAndroidTest  # 7 pruebas instrumentadas (BD + UI Automator) sobre la app debug
+python3 scripts/e2e_android.py --shots /tmp/e2e_shots   # E2E ADB + UI Automator (solo paquete .debug)
+./gradlew assembleDebug              # APK debug paralelo
+./gradlew assembleRelease            # requiere keystore en variables MC_KEYSTORE_*
 ```
 
-El keystore de firma **no** está en el repositorio. Las releases oficiales se firman con un keystore guardado fuera del repo y GitHub Actions (secretos `MC_KEYSTORE_BASE64`, `MC_KEYSTORE_PASSWORD`, `MC_KEY_ALIAS`, `MC_KEY_PASSWORD`; flujo en `.github/workflows/release.yml`). Si compilas tu propia copia, usa tu keystore: las actualizaciones sobre la app oficial requerirán desinstalar antes si la firma cambia.
-
-### Pruebas
-```bash
-./gradlew test          # pruebas unitarias JVM de la lógica de adherencia (ocurrencias, estados, %, rachas, calendario)
-```
-Ver [`docs/BENCHMARK.md`](docs/BENCHMARK.md) y [`scripts/benchmark.sh`](scripts/benchmark.sh) para las mediciones en dispositivo.
+- Detalle de la estrategia de pruebas y mapa feature → prueba: [`docs/TESTING.md`](docs/TESTING.md).
+- La firma release usa un keystore **fuera del repositorio**; GitHub Actions construye y publica el APK firmado en cada tag `v*` (`.github/workflows/release.yml`).
 
 ## Estructura
 ```text
 app/src/main/java/com/quicksigma/medicalclock/
-  App.kt · data/ (MedicalDb, Models, Adherence, Gamification, Backup, Prefs, DbIo)
-  net/Lookups.kt            # CIMA → openFDA → Wikipedia (con filtro de efectos secundarios)
-  alarm/                    # AlarmScheduler, AlarmReceiver, DoseActionReceiver, BootReceiver, Notifications, AlarmSounds
-  ui/                       # MainActivity (4 pestañas), AnalyticsFragment, TreatmentDetailActivity, RingingActivity,
-                            # ArmillarySphereView (esfera 3D), BarView, OnboardingActivity, SettingsActivity, ...
-app/src/main/res/           # layouts XML, drawables, fuentes OFL, sonidos OGG, ilustraciones WebP
-docs/                       # ARQUITECTURA, LEGAL, FEATURES, BENCHMARK, capturas, insignia Obtainium
+  App.kt · data/ (Models, MedicalDb v4, Schedule, Adherence, InventoryLogic, Backup, PhotoStore, Prefs, DbIo, Gamification)
+  net/Lookups.kt            # CIMA → openFDA → Wikipedia
+  alarm/                    # AlarmScheduler, DoseActions, AlarmReceiver, DoseActionReceiver, Notifications, InventoryAlerts, BootReceiver, TestAlarmReceiver
+  widget/                   # MedicalClockWidgetProvider, MedicalClockTileService, WidgetAndOngoing
+  ui/                       # MainActivity, AlarmEditActivity, InventoryActivity, DoseDialogs, Kit, AnalyticsFragment,
+                            # TreatmentDetail/Edit, DoctorSummaryActivity, PdfReport, SettingsActivity, ReliabilityActivity,
+                            # RingingActivity, ArmillarySphereView, OnboardingActivity...
+app/src/test/               # 30 pruebas unitarias JVM
+app/src/androidTest/        # 7 pruebas instrumentadas (DB + UI Automator)
 scripts/benchmark.sh        # medición reproducible por ADB
+scripts/e2e_android.py      # automatización E2E (solo build debug)
+docs/                       # ARQUITECTURA, FEATURES, LEGAL, BENCHMARK, TESTING, capturas, fuentes OFL
 .github/workflows/release.yml
 ```
 
 ## Documentación
-- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) — capas, esquema SQLite, flujo de alarmas, búsquedas, decisiones y rendimiento.
-- [`docs/FEATURES.md`](docs/FEATURES.md) — investigación 2026 de apps similares (Medisafe, MyTherapy, ChronoPill, MedTimer, Dosezy, Nexpill, apps de inyecciones/GLP-1…), funciones premium y hoja de ruta P1–P3 para integrarlas gratis.
-- [`docs/LEGAL.md`](docs/LEGAL.md) — encuadre legal en Chile, fuentes de datos y sus licencias, privacidad y límites.
-- [`docs/BENCHMARK.md`](docs/BENCHMARK.md) — números reales medidos en el dispositivo de desarrollo y metodología.
+- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) — capas, esquema SQLite v4, motor de pautas, flujo de alarmas, inventario, respaldo y rendimiento.
+- [`docs/FEATURES.md`](docs/FEATURES.md) — investigación 2026 de apps similares y hoja de ruta P1–P3 (P1 implementada en v1.1.0).
+- [`docs/TESTING.md`](docs/TESTING.md) — batería de pruebas y automatización (unitarias, instrumentadas, E2E).
+- [`docs/LEGAL.md`](docs/LEGAL.md) — encuadre legal en Chile, fuentes y licencias.
+- [`docs/BENCHMARK.md`](docs/BENCHMARK.md) — mediciones reales en dispositivo y metodología.
 
 ## Créditos
 - Diseño, producto y código: **Jaime Crispi (Pyramidbuilder / quick-sigma)**.
 - Ilustraciones de bienvenida y del estado vacío: generadas para este proyecto con **Magnific** (estilo grabado puntillista).
-- Fuentes: Cormorant Garamond, Instrument Sans y JetBrains Mono (SIL OFL 1.1; licencias en `app/src/main/res/font/` y `docs/`).
-- Datos de referencia en tiempo de ejecución: Wikipedia en español (CC BY-SA 4.0), CIMA · AEMPS (datos abiertos) y openFDA · FDA (dominio público). MedicalClock no está afiliado a ninguna de ellas.
+- Fuentes: Cormorant Garamond, Instrument Sans y JetBrains Mono (SIL OFL 1.1).
+- Datos de referencia: Wikipedia en español (CC BY-SA 4.0), CIMA · AEMPS (datos abiertos) y openFDA · FDA (dominio público). MedicalClock no está afiliado a ninguna de ellas.
 - Licencia: **MIT** (ver [`LICENSE`](LICENSE)).

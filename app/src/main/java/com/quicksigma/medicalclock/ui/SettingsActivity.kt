@@ -23,6 +23,8 @@ import com.quicksigma.medicalclock.alarm.AlarmScheduler
 import com.quicksigma.medicalclock.alarm.AlarmSound
 import com.quicksigma.medicalclock.alarm.AlarmSounds
 import com.quicksigma.medicalclock.data.Prefs
+import com.quicksigma.medicalclock.data.DbIo
+import com.quicksigma.medicalclock.widget.WidgetAndOngoing
 import com.quicksigma.medicalclock.databinding.ActivitySettingsBinding
 
 class SettingsActivity : AppCompatActivity() {
@@ -53,6 +55,7 @@ class SettingsActivity : AppCompatActivity() {
         b.btnBattery.setOnClickListener { openBatterySettings() }
         b.btnAppSettings.setOnClickListener { openAppDetails() }
         b.btnAutostart.setOnClickListener { openAutostart() }
+        addAdvancedSettings()
     }
 
     override fun onResume() {
@@ -260,5 +263,99 @@ class SettingsActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Ui.toast(this, "No se pudo abrir los ajustes del sistema.")
         }
+    }
+
+    // ---------- recordatorios, bienestar y confiabilidad ----------
+    private fun addAdvancedSettings() {
+        val content = b.root.getChildAt(0) as LinearLayout
+        fun sectionTitle(text: String) {
+            content.addView(TextView(this).apply {
+                this.text = text
+                textSize = 11.5f
+                letterSpacing = 0.14f
+                includeFontPadding = false
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.cyan))
+                typeface = ResourcesCompat.getFont(this@SettingsActivity, R.font.mono_medium)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 28)
+                }
+            })
+        }
+        fun itemLabel(text: String) {
+            content.addView(TextView(this).apply {
+                this.text = text
+                textSize = 10.5f
+                letterSpacing = 0.08f
+                includeFontPadding = false
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.faint))
+                typeface = ResourcesCompat.getFont(this@SettingsActivity, R.font.mono_medium)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 16)
+                }
+            })
+        }
+        fun itemSmall(text: String) {
+            content.addView(TextView(this).apply {
+                this.text = text
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.faint))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 4)
+                }
+            })
+        }
+        fun addContainer(): LinearLayout {
+            val c = LinearLayout(this)
+            content.addView(c)
+            return c
+        }
+        fun choice(container: LinearLayout, options: List<Pair<String, String>>, get: () -> String, set: (String) -> Unit) {
+            fun render() {
+                container.removeAllViews()
+                container.addView(Kit.chipsRow(this, options, get()) { v -> set(v); render() })
+            }
+            render()
+        }
+
+        sectionTitle("RECORDATORIOS")
+        itemLabel("REPETIR AVISO SI NO CONFIRMO")
+        val cRepeat = addContainer()
+        choice(cRepeat, listOf("off" to "No", "5" to "5 min", "10" to "10 min", "5_10" to "5 y 10 min"), { Prefs.repeatMode }, { Prefs.repeatMode = it })
+        itemSmall("Si ignoras la notificación, vuelve a sonar a los 5 y/o 10 minutos.")
+        itemLabel("DURACIÓN DEL TONO EN PANTALLA")
+        val cTone = addContainer()
+        choice(cTone, listOf("0" to "Bucle", "30" to "30 s", "60" to "60 s"), { Prefs.toneDurationSec.toString() }, { Prefs.toneDurationSec = it.toIntOrNull() ?: 0 })
+        itemLabel("UMBRAL DE TOMA TARDE")
+        val cLate = addContainer()
+        choice(cLate, listOf("30" to "30 min", "60" to "1 h", "120" to "2 h", "180" to "3 h"), { Prefs.lateAfterMin.toString() }, { Prefs.lateAfterMin = it.toIntOrNull() ?: 60 })
+        itemLabel("UMBRAL DE OMITIDA (SIN REGISTRO)")
+        val cMissed = addContainer()
+        choice(cMissed, listOf("120" to "2 h", "180" to "3 h", "240" to "4 h", "360" to "6 h", "540" to "9 h"), { Prefs.missedAfterMin.toString() }, { Prefs.missedAfterMin = it.toIntOrNull() ?: 180 })
+        itemSmall("Dentro de este margen la toma aparece como pendiente y no corta tu racha.")
+        itemLabel("AL VIAJAR DE ZONA HORARIA")
+        itemSmall("Hora local: los recordatorios siguen el reloj del lugar. Momento original: conservan el intervalo desde la primera toma.")
+        val cTz = addContainer()
+        choice(cTz, listOf("local" to "Hora local", "original" to "Original"), { Prefs.tzMode }, { Prefs.tzMode = it })
+
+        sectionTitle("BIENESTAR")
+        content.addView(Kit.switchRow(this, "Notificación persistente", "Muestra la próxima toma en forma discreta y silenciosa (sin datos clínicos).", Prefs.persistentNotif) { checked ->
+            Prefs.persistentNotif = checked
+            DbIo.run({ WidgetAndOngoing.update(applicationContext) })
+        })
+        content.addView(Kit.switchRow(this, "Ocultar rachas y sellos", "Diseño sin culpa: oculta rachas y constancia si te presionan.", Prefs.hideGamification) { checked ->
+            Prefs.hideGamification = checked
+        })
+
+        sectionTitle("DATOS Y CONFIABILIDAD")
+        content.addView(Kit.switchRow(this, "Respaldo automático local", "Guarda hasta 5 copias rotativas en el almacenamiento privado de la app. Nunca salen del teléfono.", Prefs.autoBackup) { checked ->
+            Prefs.autoBackup = checked
+        })
+        val bRel = Kit.textButton(this, "CHEQUEO DE CONFIABILIDAD", false) {
+            startActivity(Intent(this@SettingsActivity, ReliabilityActivity::class.java))
+        }
+        bRel.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = Ui.dp(this@SettingsActivity, 12)
+        }
+        content.addView(bRel)
     }
 }
