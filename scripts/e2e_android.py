@@ -129,13 +129,13 @@ def tap_desc(desc, timeout=8.0, wait=0.9):
 
 def swipe_up(times=1):
     for _ in range(times):
-        sh("shell", "input", "swipe", "360", "1200", "360", "480", "240")
+        sh("shell", "input", "swipe", "360", "1200", "360", "550", "900")
         time.sleep(0.5)
 
 
 def swipe_down(times=1):
     for _ in range(times):
-        sh("shell", "input", "swipe", "360", "520", "360", "1250", "240")
+        sh("shell", "input", "swipe", "360", "550", "360", "1200", "900")
         time.sleep(0.5)
 
 
