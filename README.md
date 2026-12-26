@@ -10,7 +10,7 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
   </a>
   &nbsp;
   <a href="https://github.com/quick-sigma/MedicalClock/releases/latest">
-    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.1.0-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
+    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.2.0-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
   </a>
   &nbsp;
   <img src="https://img.shields.io/badge/License-MIT-EDF3FF?style=for-the-badge&labelColor=050D22" alt="MIT">
@@ -20,7 +20,14 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
 
 ![Inicio de MedicalClock](docs/capturas/01-inicio.webp)
 
-## Novedades de la versión 1.1.0
+## Novedades de la versión 1.2.0
+
+- **“No me lo tomé” en la alarma**: nuevo botón **NO ME LO TOMÉ** en la pantalla de alarma. Abre un diálogo para elegir el motivo (**No me lo tomé**, **No lo voy a tomar**, indicación médica, efectos adversos, ayuno, enfermedad, olvido u otro) y una nota opcional; guarda la toma (o el grupo entero si hay varias a la misma hora) como **saltada** en `dose_log`, así que **cuenta en las estadísticas** de adherencia, no descuenta stock, cancela repeticiones y reprograma la próxima toma.
+- **Notificación con tres acciones**: **Tomada / No tomé / Posponer**. “No tomé” registra el motivo `did_not_take` al instante.
+- **Estados visibles**: “No me lo tomé” y “No lo voy a tomar” aparecen en Inicio (chip), Últimas tomas, detalle del día y estadísticas. Son motivos no justificados: bajan la adherencia como corresponde.
+- **Pruebas**: 31 unitarias JVM (nuevas pruebas de los dos motivos y su conteo en estadísticas), más verificación en dispositivo del diálogo de alarma y de la acción de notificación.
+
+### Versión 1.1.0
 
 - **Motor de pautas v2**: cada N horas (con ventana diaria y opción flotante desde la última toma), **horas fijas** con etiqueta y dosis por horario, cada N días, **planes por pasos** (escalada/descenso/titulación, por días o número de dosis), días de la semana, **ciclo activo/pausa**, fecha de inicio y fin de curso.
 - **Formas farmacéuticas** (comprimido, cápsula, jarabe, gotas, inyección/pluma, inhalador, aerosol, parche, crema, sobre) y **unidades por dosis** con fracciones (0,5; 0,25).
@@ -86,8 +93,8 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 
 ## Instalar
 1. **Obtainium (recomendado)**: pulsa la insignia de arriba o añade `https://github.com/quick-sigma/MedicalClock` como fuente.
-2. **APK directo**: descarga `MedicalClock-v1.1.0.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
-3. ADB: `adb install -r MedicalClock-v1.1.0.apk`.
+2. **APK directo**: descarga `MedicalClock-v1.2.0.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
+3. ADB: `adb install -r MedicalClock-v1.2.0.apk`.
 
 Requisitos: **Android 8.0+** (`minSdk 23`, `targetSdk 35`).
 

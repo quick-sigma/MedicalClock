@@ -1,4 +1,4 @@
-# Arquitectura de MedicalClock (v1.1)
+# Arquitectura de MedicalClock (v1.2)
 
 ## Resumen
 

@@ -52,7 +52,7 @@ Recorre y comprueba:
 
 El script termina con código 0 solo si **todos** los pasos pasan; si algo falla imprime el paso y guarda una captura.
 
-## Mapa feature → pruebas (P1 v1.1)
+## Mapa feature → pruebas (P1 v1.1 + v1.2)
 
 | Feature | Unitarias | Instrumentadas / E2E |
 |---|---|---|
