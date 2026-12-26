@@ -54,6 +54,7 @@ class RingingActivity : AppCompatActivity() {
     private var sensorListener: SensorEventListener? = null
     private var group: List<GroupItem> = emptyList()
     private var soundMuted = false
+    private var skipDialogOpen = false
     private var toneStop: Runnable? = null
     private val rotMatrix = FloatArray(9)
     private val orientation = FloatArray(3)
@@ -96,6 +97,7 @@ class RingingActivity : AppCompatActivity() {
             finish()
         }
         b.btnSnooze.setOnClickListener { finishSnoozeFlow() }
+        b.btnNotTaken.setOnClickListener { if (!finished) showNotTakenDialog() }
         handleIntent(intent)
         startPulse()
     }
@@ -140,6 +142,7 @@ class RingingActivity : AppCompatActivity() {
         b.tvRingingMeta.text = meta
         b.btnSnooze.text = "POSPONER ${Prefs.snoozeMin} MIN"
         b.btnTake.text = "YA LA TOMÉ"
+        b.btnNotTaken.text = "NO ME LO TOMÉ"
         group = emptyList()
         soundMuted = false
         b.tvClock.text = Adherence.formatTime(System.currentTimeMillis())
@@ -154,6 +157,7 @@ class RingingActivity : AppCompatActivity() {
             if (isFinishing || g.size <= 1) return@run
             group = g
             b.btnTake.text = "YA LAS TOMÉ (${g.size})"
+            b.btnNotTaken.text = "NO ME LAS TOMÉ (${g.size})"
             val extras = g.filter { it.alarmId != id }
             if (extras.isNotEmpty()) {
                 b.tvMed.text = medName
@@ -243,7 +247,7 @@ class RingingActivity : AppCompatActivity() {
     /** El canal de notificación ya reproduce el tono una vez; a los 5,5 s la pantalla lo repite en bucle. */
     private fun scheduleLoopingSound() {
         val loop = Runnable {
-            if (finished || player != null || soundMuted) return@Runnable
+            if (finished || player != null || soundMuted || skipDialogOpen) return@Runnable
             try {
                 val s = AlarmSounds.byKey(Prefs.soundKey)
                 val mp = MediaPlayer()
@@ -295,6 +299,29 @@ class RingingActivity : AppCompatActivity() {
         val id = alarmId; val at = logicalAt
         Thread { DoseActions.snooze(app, id, at) }.start()
         finish()
+    }
+
+    private fun showNotTakenDialog() {
+        skipDialogOpen = true
+        stopSound()
+        val names = if (group.size > 1) group.map { it.medName } else emptyList()
+        DoseDialogs.showNotTaken(
+            this, medName, doseLabel, names,
+            onCancel = {
+                skipDialogOpen = false
+                if (!finished) scheduleLoopingSound()
+            },
+        ) { reason, note ->
+            skipDialogOpen = false
+            if (finished) return@showNotTaken
+            finished = true
+            handler.removeCallbacks(ticker)
+            val app = applicationContext
+            val id = alarmId; val at = logicalAt
+            Thread { DoseActions.skip(app, id, at, reason, note) }.start()
+            Ui.toast(app, "Guardada como saltada")
+            finish()
+        }
     }
 
     private fun finishWithAction(action: String) {

@@ -32,6 +32,7 @@ import com.quicksigma.medicalclock.data.InventoryLogic
 import com.quicksigma.medicalclock.data.LogIndex
 import com.quicksigma.medicalclock.data.Prefs
 import com.quicksigma.medicalclock.data.Schedule
+import com.quicksigma.medicalclock.data.SkipReasons
 import com.quicksigma.medicalclock.data.asActiveAlarm
 import com.quicksigma.medicalclock.data.medName
 import com.quicksigma.medicalclock.databinding.ActivityMainBinding
@@ -381,8 +382,12 @@ class MainActivity : AppCompatActivity() {
                 if (late) Ui.chip(tv, "TOMADA TARDE", R.drawable.bg_chip_amber, R.color.amber)
                 else Ui.chip(tv, "TOMADA", R.drawable.bg_chip_green, R.color.mint)
             }
-            "skipped" -> if (dose.excused) Ui.chip(tv, "SALTADA JUSTIF.", R.drawable.bg_chip_neutral, R.color.faint)
-            else Ui.chip(tv, "SALTADA", R.drawable.bg_chip_pink, R.color.pink)
+            "skipped" -> when {
+                dose.excused -> Ui.chip(tv, "SALTADA JUSTIF.", R.drawable.bg_chip_neutral, R.color.faint)
+                dose.reason == SkipReasons.DID_NOT_TAKE -> Ui.chip(tv, "NO ME LO TOMÉ", R.drawable.bg_chip_pink, R.color.pink)
+                dose.reason == SkipReasons.WONT_TAKE -> Ui.chip(tv, "NO LO VOY A TOMAR", R.drawable.bg_chip_pink, R.color.pink)
+                else -> Ui.chip(tv, "SALTADA", R.drawable.bg_chip_pink, R.color.pink)
+            }
             "missed" -> Ui.chip(tv, "SIN REGISTRO", R.drawable.bg_chip_amber, R.color.amber)
             "snoozed" -> Ui.chip(tv, "POSPUESTA", R.drawable.bg_chip_amber, R.color.amber)
             "due" -> Ui.chip(tv, "PENDIENTE", R.drawable.bg_chip_cyan, R.color.cyan)
@@ -515,7 +520,12 @@ class MainActivity : AppCompatActivity() {
                 val item = ItemLogBinding.inflate(layoutInflater, b.containerLogs, false)
                 val (color, label) = when (l.action) {
                     "taken" -> mintC to "TOMADA"
-                    "skipped" -> pinkC to (if (l.reason in com.quicksigma.medicalclock.data.SkipReasons.JUSTIFIED) "SALTADA JUSTIF." else "SALTADA")
+                    "skipped" -> pinkC to when (l.reason) {
+                        SkipReasons.DID_NOT_TAKE -> "NO ME LO TOMÉ"
+                        SkipReasons.WONT_TAKE -> "NO LO VOY A TOMAR"
+                        in SkipReasons.JUSTIFIED -> "SALTADA JUSTIF."
+                        else -> "SALTADA"
+                    }
                     else -> amberC to "POSPUESTA"
                 }
                 item.dot.background = Ui.oval(this, color)

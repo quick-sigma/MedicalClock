@@ -7,6 +7,7 @@ import com.quicksigma.medicalclock.data.Alarm
 import com.quicksigma.medicalclock.data.Db
 import com.quicksigma.medicalclock.data.LogIndex
 import com.quicksigma.medicalclock.data.Schedule
+import com.quicksigma.medicalclock.data.SkipReasons
 import com.quicksigma.medicalclock.widget.WidgetAndOngoing
 
 /** Operaciones de confirmar/posponer dosis, incluyendo grupos de tomas a la misma hora. */
@@ -80,6 +81,27 @@ object DoseActions {
             AlarmScheduler.cancelFollowups(ctx, g.alarmId)
             Notifications.cancel(ctx, g.alarmId)
             AlarmScheduler.scheduleSnooze(ctx, g.alarmId, g.scheduledAt)
+        }
+        Notifications.cancelGroup(ctx, logicalAt)
+        broadcastDone(ctx, alarmId, logicalAt)
+        WidgetAndOngoing.update(ctx)
+    }
+
+    /** Marca el grupo como saltado ("no me lo tomé" / "no lo voy a tomar") y lo guarda en las estadísticas. */
+    fun skip(ctx: Context, alarmId: Long, logicalAt: Long, reason: String = SkipReasons.DID_NOT_TAKE, note: String = "") {
+        val primary = Db.getAlarm(alarmId) ?: return
+        val idx = Adherence.indexLogs(Db.allLogs())
+        val group = groupAt(primary, logicalAt, idx)
+        val now = System.currentTimeMillis()
+        for (g in group) {
+            Db.logDose(
+                g.alarmId, g.treatmentId, g.medName, g.doseLabel, g.scheduledAt,
+                "skipped", now, reason = reason, note = note,
+            )
+            AlarmScheduler.cancelFollowups(ctx, g.alarmId)
+            Notifications.cancel(ctx, g.alarmId)
+            val updated = Db.getAlarm(g.alarmId)
+            if (updated != null) AlarmScheduler.scheduleNext(ctx, updated)
         }
         Notifications.cancelGroup(ctx, logicalAt)
         broadcastDone(ctx, alarmId, logicalAt)

@@ -4,7 +4,9 @@ import com.quicksigma.medicalclock.data.Adherence
 import com.quicksigma.medicalclock.data.Alarm
 import com.quicksigma.medicalclock.data.DoseLog
 import com.quicksigma.medicalclock.data.LogIndex
+import com.quicksigma.medicalclock.data.SkipReasons
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,6 +124,33 @@ class AdherenceTest {
         val a = alarm(createdAt = created, endedAt = ended)
         val occ = Adherence.occurrences(a, empty, 0L, local(2026, 12, 30, 0, 0))
         assertEquals(listOf(local(2026, 12, 20, 8, 0), local(2026, 12, 21, 8, 0)), occ)
+    }
+
+    @Test
+    fun notTakenReasonsCountAsSkippedAndShowInStats() {
+        val created = local(2026, 12, 20, 7, 0)
+        val now = local(2026, 12, 22, 12, 0)
+        val a = alarm(createdAt = created)
+        val d20 = local(2026, 12, 20, 8, 0)
+        val d21 = local(2026, 12, 21, 8, 0)
+        val d22 = local(2026, 12, 22, 8, 0)
+        val logs = listOf(
+            log(1, d20, "taken", d20 + 60_000),
+            DoseLog(1L, 1L, "Med", "1 comprimido", d21, "skipped", d21 + 60_000, reason = SkipReasons.DID_NOT_TAKE),
+            DoseLog(1L, 1L, "Med", "1 comprimido", d22, "skipped", d22 + 60_000, reason = SkipReasons.WONT_TAKE),
+        )
+        val idx = Adherence.indexLogs(logs)
+        val st = Adherence.periodStats(listOf(a), idx, 0L, now, now)
+        assertEquals(3, st.expected)
+        assertEquals(1, st.taken)
+        assertEquals(2, st.skipped)
+        assertEquals(0, st.missed)
+        assertEquals(0, st.justifiedSkipped)
+        assertEquals(33, st.pct)
+        assertFalse(Adherence.isExcusedSkip(idx.logOf(1L, d21)))
+        assertFalse(Adherence.isExcusedSkip(idx.logOf(1L, d22)))
+        assertEquals("No me lo tomé", Adherence.displayLabel("skipped", idx.logOf(1L, d21)))
+        assertEquals("No lo voy a tomar", Adherence.displayLabel("skipped", idx.logOf(1L, d22)))
     }
 
     @Test

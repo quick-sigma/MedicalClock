@@ -53,10 +53,14 @@ class InventoryUnitTest {
 
     @Test
     fun justifiedSkipReasons() {
-        assertEquals(6, SkipReasons.ALL.size)
+        assertEquals(8, SkipReasons.ALL.size)
         assertTrue(SkipReasons.FASTING in SkipReasons.JUSTIFIED)
         assertTrue(SkipReasons.DOCTOR in SkipReasons.JUSTIFIED)
         assertFalse(SkipReasons.FORGOT in SkipReasons.JUSTIFIED)
+        assertFalse(SkipReasons.DID_NOT_TAKE in SkipReasons.JUSTIFIED)
+        assertFalse(SkipReasons.WONT_TAKE in SkipReasons.JUSTIFIED)
         assertFalse(SkipReasons.OTHER in SkipReasons.JUSTIFIED)
+        assertEquals("No me lo tomé", SkipReasons.label(SkipReasons.DID_NOT_TAKE))
+        assertEquals("No lo voy a tomar", SkipReasons.label(SkipReasons.WONT_TAKE))
     }
 }

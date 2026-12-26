@@ -4,14 +4,14 @@ MedicalClock tiene tres capas de pruebas. Todas las pruebas que tocan datos **us
 
 ## 1. Pruebas unitarias JVM (`./gradlew test`)
 
-Rápidas, sin dispositivo. **30 pruebas** en `app/src/test/java/com/quicksigma/medicalclock/`:
+Rápidas, sin dispositivo. **31 pruebas** en `app/src/test/java/com/quicksigma/medicalclock/`:
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `AdherenceTest` | 7 | Ocurrencias desde la creación de la alarma, próxima toma cada N horas, estados tomada/saltada/omitida, racha, pospuesta, fin de alarma, claves de día. |
+| `AdherenceTest` | 8 | Ocurrencias desde la creación de la alarma, próxima toma cada N horas, estados tomada/saltada/omitida, racha, pospuesta, fin de alarma, claves de día y motivos “No me lo tomé” / “No lo voy a tomar” (cuentan como saltadas, sin justificar, con su etiqueta en estadísticas). |
 | `AdherenceV2Test` | 6 | Margen de gracia (`due` vs `missed`), racha con gracia, saltos justificados que no cortan racha, toma tardía, intervalo flotante desde la hora real de la toma, metadatos de tomas esperadas. |
 | `ScheduleV2Test` | 10 | Horas fijas con días de semana y dosis por horario, cada N días y fecha de término, ventana diaria con ajuste sin duplicados, intervalo flotante con registro real, planes por días y por dosis, ciclo activo/pausa, fecha futura, descripción, estimación de dosis/día y códecs con caracteres especiales. |
-| `InventoryUnitTest` | 4 | Caducidad efectiva (fábrica vs consumo tras apertura), formato y stock bajo, formas farmacéuticas/unidades, sitios de inyección, motivos de salto justificados. |
+| `InventoryUnitTest` | 4 | Caducidad efectiva (fábrica vs consumo tras apertura), formato y stock bajo, formas farmacéuticas/unidades, sitios de inyección, motivos de salto justificados (8 motivos; “No me lo tomé” y “No lo voy a tomar” no son justificados). |
 | `BackupParseTest` | 3 | Compatibilidad con respaldos formato 1 (campos nuevos por defecto), lectura de formato 2 (pautas, inventario, metadatos de tomas) y rechazo de archivos ajenos. |
 
 ## 2. Pruebas instrumentadas en dispositivo (`./gradlew connectedDebugAndroidTest`)
@@ -59,6 +59,7 @@ El script termina con código 0 solo si **todos** los pasos pasan; si algo falla
 | Motor de pautas v2 (horas fijas, días, ventanas, flotantes, planes, ciclos) | `ScheduleV2Test`, `AdherenceV2Test` | `alarmV4FieldsRoundTrip…`, E2E paso 3 |
 | Tomas agrupadas y repetición de avisos | `AdherenceV2Test` | E2E pasos 5–6 (lógica de grupo en `DoseActions`) |
 | Registro honesto (tarde/antes, corregir hora, saltar con motivo, deshacer, umbrales, quién) | `AdherenceV2Test` | `logAuditPreserves…`, `stockDeduct…`, E2E pasos 5–6 |
+| “No me lo tomé” / “No lo voy a tomar” desde la pantalla de alarma y la notificación | `AdherenceTest`, `InventoryUnitTest` | Verificación manual en dispositivo (diálogo de la alarma → `skipped` con motivo en `dose_log`; acción de notificación → `did_not_take`) |
 | Inventario, receta y pedido | `InventoryUnitTest` | `stockDeduct…`, `inventoryLogic…`, `backupJsonZip…`, E2E pasos 4 y 9 |
 | Formas farmacéuticas y rotador de inyecciones | `InventoryUnitTest` | `alarmV4Fields…`, `inventoryLogic…` |
 | Informe PDF nativo, ZIP con fotos, restauración selectiva y respaldo automático | `BackupParseTest` | `backupJsonZipAndAutoBackup…`, `mergeAll…`, E2E pasos 8–9 |

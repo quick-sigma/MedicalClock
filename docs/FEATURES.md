@@ -71,7 +71,7 @@ Clasificados por área. La columna de prioridad se detalla en §4.
 ### 3.2 Tomas, registro y adherencia
 8. **"Tomar todas" en un toque** cuando varias tomas coinciden a la misma hora (un solo recordatorio con checklist y un botón). *(DoseAlert, CareMint).* — **P1**
 9. **Registrar tarde / antes y corregir la hora**: conserva el registro original y la hora corregida con auditoría; "considerada tarde" y "omitida" según umbrales configurables (p. ej. tarde desde 1–3 h y omitida desde 3–9 h). *(Dosezy, Nexpill, Dosecast, MedTimer).* — **P1**
-10. **Saltar con motivo**: indicación médica, efectos adversos, ayuno, enfermedad u "otro"; los saltos justificados **no penalizan la racha** (se muestran aparte), con **deshacer inmediato (5 s)**. *(Dosezy, Nexpill).* — **P1**
+10. **Saltar con motivo**: indicación médica, efectos adversos, ayuno, enfermedad, “no me lo tomé”, “no lo voy a tomar” u "otro"; los saltos justificados **no penalizan la racha** (se muestran aparte), con **deshacer inmediato (5 s)**. *(Dosezy, Nexpill).* — **P1**
 11. **Quién administró la dosis** (yo, familiar, cuidador) y **notas por toma**. *(Nexpill, Medic Log).* — **P2** (se vuelve clave con perfiles).
 12. **Aviso repetido de dosis sin confirmar**: repite a los 5 y 10 min, o "crítico" en bucle hasta que se atienda; **teclas de volumen** silencian y **gesto atrás** pospone en la pantalla de alarma. *(Caremint, Dosezy, DoseAlert).* — **P1**
 13. **Recordatorio de respaldo** si el primer aviso no se atendió (además del posponer manual) y duración del tono configurable (30 s–5 min o bucle). *(Dosecast, Dosezy).* — **P1**

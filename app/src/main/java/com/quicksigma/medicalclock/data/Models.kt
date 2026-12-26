@@ -109,8 +109,10 @@ object SkipReasons {
     const val FASTING = "fasting"
     const val ILLNESS = "illness"
     const val FORGOT = "forgot"
+    const val DID_NOT_TAKE = "did_not_take"
+    const val WONT_TAKE = "wont_take"
     const val OTHER = "other"
-    val ALL = listOf(DOCTOR, SIDE_EFFECT, FASTING, ILLNESS, FORGOT, OTHER)
+    val ALL = listOf(DOCTOR, SIDE_EFFECT, FASTING, ILLNESS, FORGOT, DID_NOT_TAKE, WONT_TAKE, OTHER)
     val JUSTIFIED = setOf(DOCTOR, SIDE_EFFECT, FASTING, ILLNESS)
     fun label(key: String): String = when (key) {
         DOCTOR -> "Indicación médica"
@@ -118,6 +120,8 @@ object SkipReasons {
         FASTING -> "Ayuno"
         ILLNESS -> "Enfermedad"
         FORGOT -> "Olvido"
+        DID_NOT_TAKE -> "No me lo tomé"
+        WONT_TAKE -> "No lo voy a tomar"
         OTHER -> "Otro motivo"
         else -> ""
     }

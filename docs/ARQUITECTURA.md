@@ -23,7 +23,7 @@ App Android **nativa, local-first y sin servidores propios** (`com.quicksigma.me
 | Inventario | `data/InventoryLogic.kt`, `data/PhotoStore.kt` | Stock diario, agotamiento, alertas, pedido de receta, sitio sugerido; fotos locales. |
 | Respaldo | `data/Backup.kt` | JSON v1/v2, ZIP con fotos, aplicar reemplazo/mezcla, copias automáticas. |
 | Red | `net/Lookups.kt` | CIMA → openFDA → Wikipedia. |
-| Alarmas | `alarm/AlarmScheduler.kt`, `DoseActions.kt`, `AlarmReceiver.kt`, `DoseActionReceiver.kt`, `Notifications.kt`, `InventoryAlerts.kt`, `BootReceiver.kt`, `TestAlarmReceiver.kt` | Programación, grupos, posponer, repeticiones, avisos de inventario, prueba de confiabilidad. |
+| Alarmas | `alarm/AlarmScheduler.kt`, `DoseActions.kt`, `AlarmReceiver.kt`, `DoseActionReceiver.kt`, `Notifications.kt`, `InventoryAlerts.kt`, `BootReceiver.kt`, `TestAlarmReceiver.kt` | Programación, grupos, posponer, **saltar sin tomarla con motivo** (`skipped`: “No me lo tomé” / “No lo voy a tomar”), repeticiones, avisos de inventario, prueba de confiabilidad. |
 | Widgets | `widget/WidgetAndOngoing.kt`, `MedicalClockWidgetProvider.kt`, `MedicalClockTileService.kt` | Próxima toma en widget, mosaico rápido y notificación persistente. |
 | UI | `ui/MainActivity.kt`, `AlarmEditActivity.kt`, `InventoryActivity.kt`, `DoseDialogs.kt`, `Kit.kt`, `AnalyticsFragment.kt`, `DoctorSummaryActivity.kt`, `PdfReport.kt`, `SettingsActivity.kt`, `ReliabilityActivity.kt`, `RingingActivity.kt`, `ArmillarySphereView.kt`... | 4 pestañas, editores, hoja de registro, informe PDF, ajustes, alarma a pantalla completa. |
 
@@ -92,7 +92,7 @@ sequenceDiagram
 
 - **Repetición**: si la dosis sigue sin confirmarse, suena de nuevo a los 5 y/o 10 min (`Prefs.repeatMode`). Al confirmar, posponer o saltar se cancelan las repeticiones pendientes.
 - **Posponer**: guarda `snoozed` en el registro lógico y programa una alarma de posposición independiente para cada miembro; al volver a sonar se recalcula el grupo de lo aún no confirmado.
-- **Pantalla de alarma** (`RingingActivity` + `ArmillarySphereView`): esfera Canvas 2D con proyección 3D (giroscopio, o acelerómetro + giro lento + arrastre), anillos de pulso opcionales. Teclas de volumen silencian/reactivan el sonido; atrás pospone; el bucle de tono dura `toneDurationSec` (0 = hasta confirmar). Botón “Ya las tomé (N)” si hay grupo.
+- **Pantalla de alarma** (`RingingActivity` + `ArmillarySphereView`): esfera Canvas 2D con proyección 3D (giroscopio, o acelerómetro + giro lento + arrastre), anillos de pulso opcionales. Teclas de volumen silencian/reactivan el sonido; atrás pospone; el bucle de tono dura `toneDurationSec` (0 = hasta confirmar). Botones **YA LA TOMÉ** (en grupo “Ya las tomé (N)”), **NO ME LO TOMÉ** (diálogo `DoseDialogs.showNotTaken`: motivo + nota opcional → `DoseActions.skip` guarda el grupo como `skipped` en `dose_log` y cuenta en estadísticas; cancela repeticiones/avisos y reprograma la próxima toma) y **POSPONER N MIN**. La notificación ofrece la acción “No tomé” (registra `did_not_take` directamente; etiqueta corta porque MIUI trunca con 3 acciones). El motivo nunca es justificado salvo indicación médica/efectos adversos/ayuno/enfermedad, así que baja la adherencia como corresponde.
 - **Inventario**: `InventoryAlerts.checkAndNotify` corre al abrir la app y al registrar tomas; avisa stock bajo/sin stock y caducidad/consumo tras apertura según `alertMode` y `last_alert_at`.
 - **Reprogramación**: `BootReceiver` tras reinicio, cambio de hora, actualización y cambio de zona (según Modo viaje). `MainActivity` reprograma al abrir en modo “hora local”.
 - **Widget / mosaico / notificación persistente**: `WidgetAndOngoing.compute()` calcula la toma pendiente o la próxima; actualiza `RemoteViews`, la notificación opcional (`mc_ongoing_v1`) y el `TileService`.
@@ -118,5 +118,5 @@ sequenceDiagram
 
 ## Pruebas y rendimiento
 
-- **30 pruebas unitarias JVM** + **7 instrumentadas** (SQLite real + UI Automator) + **E2E** con ADB/UI Automator sobre la build debug. Ver [`TESTING.md`](TESTING.md).
+- **31 pruebas unitarias JVM** + **7 instrumentadas** (SQLite real + UI Automator) + **E2E** con ADB/UI Automator sobre la build debug. Ver [`TESTING.md`](TESTING.md).
 - Se mantienen las decisiones de rendimiento: Views/XML, sin librerías pesadas, una cola de E/S, Canvas nativo, APK pequeño y pocos recursos. Ver [`BENCHMARK.md`](BENCHMARK.md) (medido sobre 1.0.0 en Redmi A1+).

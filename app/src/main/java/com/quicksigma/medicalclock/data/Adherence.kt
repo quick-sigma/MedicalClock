@@ -16,6 +16,7 @@ data class ExpectedDose(
     val form: String = MedForm.COMPRIMIDO,
     val actedAt: Long? = null,
     val excused: Boolean = false,
+    val reason: String = "",
 )
 
 data class PeriodStats(
@@ -303,6 +304,7 @@ object Adherence {
                         form = p.alarm.form,
                         actedAt = if (log?.action == "taken") log.actedAt else null,
                         excused = isExcusedSkip(log),
+                        reason = log?.reason.orEmpty(),
                     )
                 )
             }
@@ -369,7 +371,12 @@ object Adherence {
 
     fun displayLabel(status: String, log: DoseLog?, lateAfterMin: Int = 60): String = when (status) {
         "taken" -> if (isLate(log, lateAfterMin)) "Tomada tarde" else "Tomada"
-        "skipped" -> if (isExcusedSkip(log)) "Saltada (justificada)" else "Saltada"
+        "skipped" -> when {
+            isExcusedSkip(log) -> "Saltada (justificada)"
+            log?.reason == SkipReasons.DID_NOT_TAKE -> "No me lo tomé"
+            log?.reason == SkipReasons.WONT_TAKE -> "No lo voy a tomar"
+            else -> "Saltada"
+        }
         else -> statusLabel(status)
     }
 }

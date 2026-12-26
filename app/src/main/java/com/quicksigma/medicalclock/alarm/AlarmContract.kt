@@ -5,6 +5,7 @@ object AlarmContract {
     const val ACTION_TAKEN = "com.quicksigma.medicalclock.action.TAKEN"
     const val ACTION_TAKEN_ALL = "com.quicksigma.medicalclock.action.TAKEN_ALL"
     const val ACTION_SNOOZE = "com.quicksigma.medicalclock.action.SNOOZE"
+    const val ACTION_SKIPPED = "com.quicksigma.medicalclock.action.SKIPPED"
     const val ACTION_DOSE_DONE = "com.quicksigma.medicalclock.action.DOSE_DONE"
     const val ACTION_TEST_ALARM = "com.quicksigma.medicalclock.action.TEST_ALARM"
     const val ACTION_TEST_STOP = "com.quicksigma.medicalclock.action.TEST_STOP"
@@ -27,6 +28,7 @@ object AlarmContract {
     const val TAKE_REQ_OFFSET = 400_000
     const val SNOOZE_ACT_REQ_OFFSET = 500_000
     const val TAKE_ALL_REQ_OFFSET = 600_000
+    const val SKIP_REQ_OFFSET = 700_000
     const val TEST_ALARM_REQ = 800_001
     const val TEST_STOP_REQ = 800_002
     const val OPEN_REQ = 810_000

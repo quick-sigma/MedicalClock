@@ -31,6 +31,92 @@ import java.util.Calendar
  * quién administró, nota, sitio de inyección y quitar registro. Se usa desde Inicio y el calendario.
  */
 object DoseDialogs {
+    /**
+     * Diálogo de la pantalla de alarma: "No me lo tomé" → elige motivo, nota opcional y
+     * guarda la toma (o el grupo) como saltada en las estadísticas. Devuelve (motivo, nota) en [onSave].
+     */
+    fun showNotTaken(
+        ctx: Context,
+        medName: String,
+        doseLabel: String,
+        groupNames: List<String>,
+        onCancel: () -> Unit = {},
+        onSave: (reason: String, note: String) -> Unit,
+    ) {
+        var selected = SkipReasons.DID_NOT_TAKE
+        val note: EditText
+        val sc = ScrollView(ctx)
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = Ui.dp(ctx, 18)
+            setPadding(p, Ui.dp(ctx, 6), p, Ui.dp(ctx, 6))
+        }
+        sc.addView(root)
+        root.addView(TextView(ctx).apply {
+            text = if (doseLabel.isBlank()) medName else "$medName · $doseLabel"
+            textSize = 14f
+            setTextColor(ctx.getColor(R.color.ice))
+        })
+        root.addView(TextView(ctx).apply {
+            text = if (groupNames.size > 1) {
+                "Se guardarán ${groupNames.size} tomas como saltadas en tus estadísticas: ${groupNames.joinToString(", ")}."
+            } else {
+                "Se guardará como saltada en tus estadísticas."
+            }
+            textSize = 12.5f
+            setTextColor(ctx.getColor(R.color.mist))
+            setPadding(0, Ui.dp(ctx, 4), 0, 0)
+        })
+        root.addView(Kit.label(ctx, "MOTIVO"))
+        val reasonContainer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(reasonContainer)
+        fun renderReasons() {
+            reasonContainer.removeAllViews()
+            val order = listOf(SkipReasons.DID_NOT_TAKE, SkipReasons.WONT_TAKE) +
+                SkipReasons.ALL.filter { it != SkipReasons.DID_NOT_TAKE && it != SkipReasons.WONT_TAKE }
+            val opts = order.map { it to SkipReasons.label(it) }
+            for (chunk in opts.chunked(2)) {
+                reasonContainer.addView(Kit.chipsRow(ctx, chunk, selected) { v ->
+                    selected = v
+                    renderReasons()
+                })
+            }
+            reasonContainer.addView(TextView(ctx).apply {
+                text = "Los motivos justificados no cortan tu racha."
+                textSize = 11f
+                setTextColor(ctx.getColor(R.color.faint))
+                setPadding(0, Ui.dp(ctx, 4), 0, 0)
+            })
+        }
+        renderReasons()
+        root.addView(Kit.label(ctx, "NOTA (OPCIONAL)"))
+        note = Kit.input(ctx, "Ej. no hay en casa / me siento mal…")
+        note.isSingleLine = false
+        note.minHeight = Ui.dp(ctx, 48)
+        root.addView(note)
+
+        val dlg = AlertDialog.Builder(ctx)
+            .setTitle("No me lo tomé")
+            .setView(sc)
+            .setPositiveButton("Guardar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = selected
+                val text = note.text?.toString()?.trim().orEmpty()
+                dlg.dismiss()
+                onSave(reason, text)
+            }
+            dlg.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                dlg.dismiss()
+                onCancel()
+            }
+        }
+        dlg.setOnCancelListener { onCancel() }
+        dlg.show()
+    }
+
     fun show(ctx: Context, dose: ExpectedDose, onChanged: () -> Unit) {
         DbIo.run({
             val alarm = Db.getAlarm(dose.alarmId)

@@ -63,7 +63,7 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 - Adherencia total, 7 y 30 días; por medicamento; racha y última toma (ocultables en Ajustes → Bienestar).
 - **Calendario de adherencia mensual** editable por día; toca una toma para abrir la hoja de registro.
 - **Sellos de constancia** (opcionales) y **Resumen para tu médico**: rango Todo/7/30/90 días, **PDF nativo**, compartir y copiar.
-- Estados respetuosos: “Tomada tarde” según umbral, “Saltada (justificada)”, “Pendiente” dentro del margen de gracia.
+- Estados respetuosos: “Tomada tarde” según umbral, “Saltada (justificada)”, “No me lo tomé”, “No lo voy a tomar”, “Pendiente” dentro del margen de gracia.
 
 ### Pestaña 4 · Datos
 - **Exportar respaldo ZIP con fotos**, exportar tomas CSV (con motivo, quién, nota y sitio), compartir respaldo como texto.
@@ -73,8 +73,8 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 
 ### Recordatorios, plataforma y ahorro de batería
 - `AlarmManager.setAlarmClock` (o `setAndAllowWhileIdle` si falta permiso de alarmas exactas); reprogramación tras reinicio, cambio de hora, zona horaria (según **Modo viaje**) y actualización.
-- Notificación de alta prioridad con acciones **Ya la tomé / Tomar todas / Posponer N min**, versión pública genérica para pantalla bloqueada y **puente nativo a smartwatch**. Si no confirmas, **repite a los 5 y/o 10 min**.
-- **Pantalla de alarma** a pantalla completa sobre bloqueo con **esfera armilar 3D en puntillismo**: giroscopio si existe; si no, acelerómetro + giro suave + arrastre. Teclas de volumen silencian; atrás pospone; tono en bucle o 30/60 s.
+- Notificación de alta prioridad con acciones **Tomada / No tomé / Posponer** (en grupo: **Tomadas / No tomé / Posponer**; etiquetas cortas para que quepan en pantallas MIUI), versión pública genérica para pantalla bloqueada y **puente nativo a smartwatch**. Si no confirmas, **repite a los 5 y/o 10 min**.
+- **Pantalla de alarma** a pantalla completa sobre bloqueo con **esfera armilar 3D en puntillismo**: giroscopio si existe; si no, acelerómetro + giro suave + arrastre. Botones **YA LA TOMÉ**, **NO ME LO TOMÉ** (abre un diálogo para elegir motivo —“No me lo tomé”, “No lo voy a tomar”, olvido, efectos adversos, indicación médica, ayuno, enfermedad u otro— y nota opcional; la guarda como saltada en tus estadísticas) y **POSPONER N MIN**. Teclas de volumen silencian; atrás pospone; tono en bucle o 30/60 s.
 - **Widget de inicio** (próxima toma + “Ya la tomé” si está pendiente), **mosaico de ajustes rápidos** y **notificación persistente** discreta opcional.
 - **Ajustes**: 3 sonidos con prueba, posponer 5/10/15 min, pulso, repetición de avisos, duración del tono, umbrales de tarde/omitida, zona horaria, bienestar, respaldo automático, **Chequeo de confiabilidad** (permisos, batería, autostart y alarma de prueba en 1 minuto).
 
@@ -118,7 +118,7 @@ Requisitos: JDK 17, Android SDK 35 y build-tools 35.0.0. El wrapper incluido des
 ```bash
 git clone https://github.com/quick-sigma/MedicalClock.git
 cd MedicalClock
-./gradlew test                       # 30 pruebas unitarias JVM
+./gradlew test                       # 31 pruebas unitarias JVM
 ./gradlew connectedDebugAndroidTest  # 7 pruebas instrumentadas (BD + UI Automator) sobre la app debug
 python3 scripts/e2e_android.py --shots /tmp/e2e_shots   # E2E ADB + UI Automator (solo paquete .debug)
 ./gradlew assembleDebug              # APK debug paralelo
@@ -138,7 +138,7 @@ app/src/main/java/com/quicksigma/medicalclock/
   ui/                       # MainActivity, AlarmEditActivity, InventoryActivity, DoseDialogs, Kit, AnalyticsFragment,
                             # TreatmentDetail/Edit, DoctorSummaryActivity, PdfReport, SettingsActivity, ReliabilityActivity,
                             # RingingActivity, ArmillarySphereView, OnboardingActivity...
-app/src/test/               # 30 pruebas unitarias JVM
+app/src/test/               # 31 pruebas unitarias JVM
 app/src/androidTest/        # 7 pruebas instrumentadas (DB + UI Automator)
 scripts/benchmark.sh        # medición reproducible por ADB
 scripts/e2e_android.py      # automatización E2E (solo build debug)
