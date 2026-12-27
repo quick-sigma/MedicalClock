@@ -10,6 +10,7 @@ import com.quicksigma.medicalclock.data.InventoryLogic
 import com.quicksigma.medicalclock.data.PeriodStats
 import com.quicksigma.medicalclock.data.Prefs
 import com.quicksigma.medicalclock.data.Schedule
+import com.quicksigma.medicalclock.data.SkipReasons
 import com.quicksigma.medicalclock.data.TreatType
 import com.quicksigma.medicalclock.data.medName
 import com.quicksigma.medicalclock.databinding.ActivityDoctorSummaryBinding
@@ -93,7 +94,14 @@ class DoctorSummaryActivity : AppCompatActivity() {
         sb.append("• Adherencia (${rangeLabel(days)}): ${pct(total)}\n")
         if (days > 7) sb.append("• Últimos 7 días: ${pct(last7)}\n")
         if (days > 30 || days == 0) sb.append("• Últimos 30 días: ${pct(last30)}\n")
-        sb.append("• Tomas: ${total.taken} registradas (${total.late} tarde) · ${total.skipped} ${if (total.skipped == 1) "saltada" else "saltadas"} (${total.justifiedSkipped} justificadas) · ${total.missed} sin registro\n\n")
+        sb.append("• Tomas: ${total.taken} registradas (${total.late} tarde) · ${total.skipped} ${if (total.skipped == 1) "saltada" else "saltadas"} (${total.justifiedSkipped} justificadas) · ${total.missed} sin registro\n")
+        val skipReasons = Adherence.skipReasonCounts(allAlarms, idx, cutoff, now, now)
+        if (skipReasons.isNotEmpty()) {
+            sb.append("• Motivos de salto: " + skipReasons.joinToString(" · ") {
+                "${SkipReasons.label(it.reason).ifBlank { "Sin motivo" }} (${it.count})"
+            } + "\n")
+        }
+        sb.append("\n")
 
         val diagnoses = Db.listDiagnoses()
         if (diagnoses.isEmpty()) {

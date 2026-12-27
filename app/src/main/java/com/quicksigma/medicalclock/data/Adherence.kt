@@ -19,6 +19,13 @@ data class ExpectedDose(
     val reason: String = "",
 )
 
+/** Conteo de tomas saltadas por motivo dentro de un periodo. */
+data class SkipReasonCount(
+    val reason: String,
+    val count: Int,
+    val justified: Boolean,
+)
+
 data class PeriodStats(
     val expected: Int,
     val taken: Int,
@@ -202,6 +209,29 @@ object Adherence {
         val expected = taken + skipped + missed
         val pct = if (expected > 0) (taken * 100.0 / expected).roundToInt() else null
         return PeriodStats(expected, taken, skipped, missed, pending, pct, late, excused)
+    }
+
+    /** Reparto de tomas saltadas por motivo dentro de [from, to). */
+    fun skipReasonCounts(
+        alarms: List<Alarm>, idx: LogIndex, from: Long, to: Long, now: Long,
+    ): List<SkipReasonCount> {
+        val counts = LinkedHashMap<String, Int>()
+        for (a in alarms) {
+            for (t in Schedule.occurrences(a, idx, from, to)) {
+                if (t > now) continue
+                val log = idx.logOf(a.id, t) ?: continue
+                if (log.action != "skipped") continue
+                counts[log.reason] = (counts[log.reason] ?: 0) + 1
+            }
+        }
+        val order = SkipReasons.ALL.withIndex().associate { it.value to it.index }
+        return counts.entries
+            .sortedWith(
+                compareByDescending<Map.Entry<String, Int>> { it.value }
+                    .thenBy { order[it.key] ?: Int.MAX_VALUE }
+                    .thenBy { it.key }
+            )
+            .map { SkipReasonCount(it.key, it.value, it.key in SkipReasons.JUSTIFIED) }
     }
 
     /** Devuelve (dosis confirmadas del día, si todas están ok). Las dosis dentro del margen de gracia no rompen la racha. */

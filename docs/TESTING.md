@@ -4,11 +4,11 @@ MedicalClock tiene tres capas de pruebas. Todas las pruebas que tocan datos **us
 
 ## 1. Pruebas unitarias JVM (`./gradlew test`)
 
-Rápidas, sin dispositivo. **31 pruebas** en `app/src/test/java/com/quicksigma/medicalclock/`:
+Rápidas, sin dispositivo. **32 pruebas** en `app/src/test/java/com/quicksigma/medicalclock/`:
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `AdherenceTest` | 8 | Ocurrencias desde la creación de la alarma, próxima toma cada N horas, estados tomada/saltada/omitida, racha, pospuesta, fin de alarma, claves de día y motivos “No me lo tomé” / “No lo voy a tomar” (cuentan como saltadas, sin justificar, con su etiqueta en estadísticas). |
+| `AdherenceTest` | 9 | Ocurrencias desde la creación de la alarma, próxima toma cada N horas, estados tomada/saltada/omitida, racha, pospuesta, fin de alarma, claves de día, motivos “No me lo tomé” / “No lo voy a tomar” y reparto `skipReasonCounts` por motivo y ventana (total / 30 / 7 días, justificados vs no justificados). |
 | `AdherenceV2Test` | 6 | Margen de gracia (`due` vs `missed`), racha con gracia, saltos justificados que no cortan racha, toma tardía, intervalo flotante desde la hora real de la toma, metadatos de tomas esperadas. |
 | `ScheduleV2Test` | 10 | Horas fijas con días de semana y dosis por horario, cada N días y fecha de término, ventana diaria con ajuste sin duplicados, intervalo flotante con registro real, planes por días y por dosis, ciclo activo/pausa, fecha futura, descripción, estimación de dosis/día y códecs con caracteres especiales. |
 | `InventoryUnitTest` | 4 | Caducidad efectiva (fábrica vs consumo tras apertura), formato y stock bajo, formas farmacéuticas/unidades, sitios de inyección, motivos de salto justificados (8 motivos; “No me lo tomé” y “No lo voy a tomar” no son justificados). |

@@ -154,6 +154,50 @@ class AdherenceTest {
     }
 
     @Test
+    fun skipReasonCountsBreakDownByReasonAndWindow() {
+        val created = local(2026, 11, 20, 7, 0)
+        val now = local(2026, 12, 26, 12, 0)
+        val a = alarm(createdAt = created)
+        fun skipAt(day: Int, month: Int, reason: String): DoseLog {
+            val t = local(2026, month, day, 8, 0)
+            return DoseLog(1L, 1L, "Med", "1 comprimido", t, "skipped", t + 60_000, reason = reason)
+        }
+        val logs = listOf(
+            skipAt(21, 11, SkipReasons.WONT_TAKE),  // > 30 días: solo total
+            skipAt(10, 12, SkipReasons.DID_NOT_TAKE), // > 7 días: total y 30 días
+            skipAt(22, 12, SkipReasons.DOCTOR),
+            skipAt(23, 12, SkipReasons.OTHER),
+            skipAt(24, 12, SkipReasons.DID_NOT_TAKE),
+            skipAt(25, 12, SkipReasons.FORGOT),
+        )
+        val idx = Adherence.indexLogs(logs)
+        val alarms = listOf(a)
+
+        val total = Adherence.skipReasonCounts(alarms, idx, 0L, now, now)
+        assertEquals(6, total.sumOf { it.count })
+        assertEquals(SkipReasons.DID_NOT_TAKE, total.first().reason)
+        assertEquals(2, total.first().count)
+        assertFalse(total.first().justified)
+        val doctor = total.first { it.reason == SkipReasons.DOCTOR }
+        assertTrue(doctor.justified)
+        assertEquals(1, doctor.count)
+        val order = total.map { it.reason }
+        assertTrue(order.indexOf(SkipReasons.DOCTOR) < order.indexOf(SkipReasons.FORGOT))
+        assertTrue(order.indexOf(SkipReasons.FORGOT) < order.indexOf(SkipReasons.WONT_TAKE))
+
+        val last30 = Adherence.skipReasonCounts(alarms, idx, now - 30 * Adherence.DAY_MS, now, now)
+        assertEquals(5, last30.sumOf { it.count })
+        assertTrue(last30.none { it.reason == SkipReasons.WONT_TAKE })
+
+        val last7 = Adherence.skipReasonCounts(alarms, idx, now - 7 * Adherence.DAY_MS, now, now)
+        assertEquals(4, last7.sumOf { it.count })
+        assertEquals(1, last7.first { it.reason == SkipReasons.DID_NOT_TAKE }.count)
+        assertTrue(last7.none { it.reason == SkipReasons.WONT_TAKE })
+
+        assertTrue(Adherence.skipReasonCounts(alarms, idx, now + 1, now + Adherence.DAY_MS, now).isEmpty())
+    }
+
+    @Test
     fun dateKeyRoundTrip() {
         val key = Adherence.dayKey(local(2026, 12, 23, 15, 0))
         assertEquals(20261223, key)

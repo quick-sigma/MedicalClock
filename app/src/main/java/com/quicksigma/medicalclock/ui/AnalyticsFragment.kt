@@ -28,6 +28,8 @@ import com.quicksigma.medicalclock.data.ExpectedDose
 import com.quicksigma.medicalclock.data.Gamification
 import com.quicksigma.medicalclock.data.PeriodStats
 import com.quicksigma.medicalclock.data.Prefs
+import com.quicksigma.medicalclock.data.SkipReasonCount
+import com.quicksigma.medicalclock.data.SkipReasons
 import com.quicksigma.medicalclock.data.Treatment
 import com.quicksigma.medicalclock.data.TreatmentStats
 import com.quicksigma.medicalclock.databinding.FragmentAnalyticsBinding
@@ -46,6 +48,7 @@ class AnalyticsFragment : Fragment() {
         val streak: Int,
         val lastTaken: Long?,
         val seals: List<Achievement>,
+        val skipReasons: Map<Int, List<SkipReasonCount>>,
     )
 
     private var data: AnalyticsData? = null
@@ -53,6 +56,7 @@ class AnalyticsFragment : Fragment() {
     private var calYear = 0
     private var calMonth = 0
     private var selectedDayKey: Int? = null
+    private var skipScope = 0 // 0 = Total, 1 = 30 días, 2 = 7 días
 
     private val cCyan by lazy { ContextCompat.getColor(requireContext(), R.color.cyan) }
     private val cIce by lazy { ContextCompat.getColor(requireContext(), R.color.ice) }
@@ -111,7 +115,12 @@ class AnalyticsFragment : Fragment() {
             val activeTreatmentAlarms = Db.activeAlarms().filter { it.treatmentId > 0 }
             val streak = Adherence.streak(activeTreatmentAlarms, idx, now, Prefs.missedAfterMin)
             val lastTaken = logs.filter { it.action == "taken" && it.treatmentId > 0 }.maxOfOrNull { it.actedAt }
-            AnalyticsData(meds, total, l7, l30, streak, lastTaken, Gamification.achievements(now))
+            val skipReasons = mapOf(
+                0 to Adherence.skipReasonCounts(treatmentAlarms, idx, 0L, now, now),
+                1 to Adherence.skipReasonCounts(treatmentAlarms, idx, now - 30 * Adherence.DAY_MS, now, now),
+                2 to Adherence.skipReasonCounts(treatmentAlarms, idx, now - 7 * Adherence.DAY_MS, now, now),
+            )
+            AnalyticsData(meds, total, l7, l30, streak, lastTaken, Gamification.achievements(now), skipReasons)
         }) { d ->
             if (_b == null || !isAdded) return@run
             data = d
@@ -139,6 +148,9 @@ class AnalyticsFragment : Fragment() {
         b.tvGlobalStreak.visibility = if (hideGam) View.GONE else View.VISIBLE
         b.tvGlobalStreak.text = "Racha actual: ${d.streak} ${if (d.streak == 1) "día" else "días"}"
         b.tvGlobalLast.text = "Última toma: " + (d.lastTaken?.let { Adherence.formatDayMs(it, now) + " " + Adherence.formatTime(it) } ?: "—")
+
+        // ---------- motivos de salto ----------
+        renderSkipReasons(d)
 
         // ---------- por tratamiento ----------
         b.tvMedsCount.text = d.meds.size.toString()
@@ -219,6 +231,98 @@ class AnalyticsFragment : Fragment() {
         b.sealsScroll.visibility = if (hideGam) View.GONE else View.VISIBLE
         b.tvSealsCount.text = "${d.seals.count { it.unlocked }} / ${d.seals.size}"
         if (!hideGam) renderSeals(d.seals)
+    }
+
+    private fun renderSkipReasons(d: AnalyticsData) {
+        val ctx = requireContext()
+        val scopes = listOf("Total", "30 días", "7 días")
+        b.chipSkipScope.removeAllViews()
+        val monoMedium = ResourcesCompat.getFont(ctx, R.font.mono_medium)
+        for ((i, label) in scopes.withIndex()) {
+            val sel = skipScope == i
+            val chip = TextView(ctx).apply {
+                text = label
+                textSize = 11f
+                typeface = monoMedium
+                includeFontPadding = false
+                setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 5), Ui.dp(ctx, 10), Ui.dp(ctx, 5))
+                setBackgroundResource(if (sel) R.drawable.bg_chip_cyan else R.drawable.bg_card_soft)
+                setTextColor(if (sel) cCyan else cFaint)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { marginEnd = Ui.dp(ctx, 6) }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    skipScope = i
+                    renderSkipReasons(d)
+                }
+            }
+            b.chipSkipScope.addView(chip)
+        }
+
+        val list = d.skipReasons[skipScope].orEmpty()
+        val total = list.sumOf { it.count }
+        b.containerSkipReasons.removeAllViews()
+        b.tvSkipReasonsEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
+        b.tvSkipReasonsSummary.visibility = if (total == 0) View.GONE else View.VISIBLE
+        if (total == 0) return
+
+        val justified = list.filter { it.justified }.sumOf { it.count }
+        b.tvSkipReasonsSummary.text = "Justificados: $justified · No justificados: ${total - justified}"
+        val trackColor = ContextCompat.getColor(ctx, R.color.surface)
+        for (item in list) {
+            val pct = (item.count * 100) / total
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = Ui.dp(ctx, 9) }
+            }
+            val head = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val name = TextView(ctx).apply {
+                text = SkipReasons.label(item.reason).ifBlank { "Sin motivo" }
+                textSize = 13.5f
+                setTextColor(cIce)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val value = TextView(ctx).apply {
+                text = "${item.count} · $pct %"
+                textSize = 11f
+                typeface = monoMedium
+                setTextColor(if (item.justified) cMint else cPink)
+            }
+            head.addView(name)
+            head.addView(value)
+
+            val barColor = if (item.justified) cMint else cPink
+            val track = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    Ui.dp(ctx, 6),
+                ).apply { topMargin = Ui.dp(ctx, 4) }
+            }
+            track.addView(View(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, item.count.toFloat())
+                background = Ui.roundRect(ctx, barColor, null, 3f, 0f)
+            })
+            val rest = total - item.count
+            if (rest > 0) {
+                track.addView(View(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, rest.toFloat())
+                    background = Ui.roundRect(ctx, trackColor, null, 3f, 0f)
+                })
+            }
+            row.addView(head)
+            row.addView(track)
+            b.containerSkipReasons.addView(row)
+        }
     }
 
     private fun smallMono(text: String, topMarginDp: Int): TextView = TextView(requireContext()).apply {

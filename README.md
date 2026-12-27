@@ -10,7 +10,7 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
   </a>
   &nbsp;
   <a href="https://github.com/quick-sigma/MedicalClock/releases/latest">
-    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.2.0-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
+    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.2.1-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
   </a>
   &nbsp;
   <img src="https://img.shields.io/badge/License-MIT-EDF3FF?style=for-the-badge&labelColor=050D22" alt="MIT">
@@ -20,7 +20,13 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
 
 ![Inicio de MedicalClock](docs/capturas/01-inicio.webp)
 
-## Novedades de la versión 1.2.0
+## Novedades de la versión 1.2.1
+
+- **Motivos de salto en Estadísticas:** nueva tarjeta con barras por motivo (**No me lo tomé**, **No lo voy a tomar**, Olvido, Indicación médica, Efectos adversos, Ayuno, Enfermedad, Otro), selector **Total / 30 días / 7 días** y recuento de justificados frente a no justificados.
+- **Resumen para el médico y PDF:** añade el reparto de motivos de salto del periodo.
+- **Pruebas:** 32 unitarias JVM (nueva prueba de `skipReasonCounts` por motivo y ventana).
+
+### Versión 1.2.0
 
 - **“No me lo tomé” en la alarma**: nuevo botón **NO ME LO TOMÉ** en la pantalla de alarma. Abre un diálogo para elegir el motivo (**No me lo tomé**, **No lo voy a tomar**, indicación médica, efectos adversos, ayuno, enfermedad, olvido u otro) y una nota opcional; guarda la toma (o el grupo entero si hay varias a la misma hora) como **saltada** en `dose_log`, así que **cuenta en las estadísticas** de adherencia, no descuenta stock, cancela repeticiones y reprograma la próxima toma.
 - **Notificación con tres acciones**: **Tomada / No tomé / Posponer**. “No tomé” registra el motivo `did_not_take` al instante.
@@ -93,8 +99,8 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 
 ## Instalar
 1. **Obtainium (recomendado)**: pulsa la insignia de arriba o añade `https://github.com/quick-sigma/MedicalClock` como fuente.
-2. **APK directo**: descarga `MedicalClock-v1.2.0.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
-3. ADB: `adb install -r MedicalClock-v1.2.0.apk`.
+2. **APK directo**: descarga `MedicalClock-v1.2.1.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
+3. ADB: `adb install -r MedicalClock-v1.2.1.apk`.
 
 Requisitos: **Android 8.0+** (`minSdk 23`, `targetSdk 35`).
 
@@ -125,7 +131,7 @@ Requisitos: JDK 17, Android SDK 35 y build-tools 35.0.0. El wrapper incluido des
 ```bash
 git clone https://github.com/quick-sigma/MedicalClock.git
 cd MedicalClock
-./gradlew test                       # 31 pruebas unitarias JVM
+./gradlew test                       # 32 pruebas unitarias JVM
 ./gradlew connectedDebugAndroidTest  # 7 pruebas instrumentadas (BD + UI Automator) sobre la app debug
 python3 scripts/e2e_android.py --shots /tmp/e2e_shots   # E2E ADB + UI Automator (solo paquete .debug)
 ./gradlew assembleDebug              # APK debug paralelo
@@ -145,7 +151,7 @@ app/src/main/java/com/quicksigma/medicalclock/
   ui/                       # MainActivity, AlarmEditActivity, InventoryActivity, DoseDialogs, Kit, AnalyticsFragment,
                             # TreatmentDetail/Edit, DoctorSummaryActivity, PdfReport, SettingsActivity, ReliabilityActivity,
                             # RingingActivity, ArmillarySphereView, OnboardingActivity...
-app/src/test/               # 31 pruebas unitarias JVM
+app/src/test/               # 32 pruebas unitarias JVM
 app/src/androidTest/        # 7 pruebas instrumentadas (DB + UI Automator)
 scripts/benchmark.sh        # medición reproducible por ADB
 scripts/e2e_android.py      # automatización E2E (solo build debug)
