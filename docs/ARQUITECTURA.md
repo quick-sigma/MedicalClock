@@ -118,5 +118,5 @@ sequenceDiagram
 
 ## Pruebas y rendimiento
 
-- **32 pruebas unitarias JVM** + **7 instrumentadas** (SQLite real + UI Automator) + **E2E** con ADB/UI Automator sobre la build debug. Ver [`TESTING.md`](TESTING.md).
+- **34 pruebas unitarias JVM** + **7 instrumentadas** (SQLite real + UI Automator) + **E2E** con ADB/UI Automator sobre la build debug. Ver [`TESTING.md`](TESTING.md).
 - Se mantienen las decisiones de rendimiento: Views/XML, sin librerías pesadas, una cola de E/S, Canvas nativo, APK pequeño y pocos recursos. Ver [`BENCHMARK.md`](BENCHMARK.md) (medido sobre 1.0.0 en Redmi A1+).

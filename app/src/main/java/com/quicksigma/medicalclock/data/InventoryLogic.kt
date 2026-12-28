@@ -38,6 +38,18 @@ object InventoryLogic {
 
     fun dailyUsage(alarms: List<Alarm>): Double = alarms.sumOf { Schedule.occurrencesPerDay(it) * it.doseUnits.coerceAtLeast(0.25) }
 
+    /** Unidades enteras necesarias para llenar el pastillero durante [days] días. */
+    fun pillboxUnits(alarms: List<Alarm>, days: Int): Double {
+        if (days <= 0) return 0.0
+        val daily = dailyUsage(alarms)
+        if (daily <= 0.0) return 0.0
+        return ceil(daily * days)
+    }
+
+    /** Stock resultante tras cargar el pastillero [days] días sobre [current]. */
+    fun pillboxNewQuantity(current: Double, alarms: List<Alarm>, days: Int): Double =
+        maxOf(0.0, current) + pillboxUnits(alarms, days)
+
     /** Días estimados hasta agotar el stock; null si no hay stock o no hay pauta activa. */
     fun daysLeft(inv: Inventory, alarms: List<Alarm>): Double? {
         val daily = dailyUsage(alarms)

@@ -10,7 +10,7 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
   </a>
   &nbsp;
   <a href="https://github.com/quick-sigma/MedicalClock/releases/latest">
-    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.2.1-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
+    <img src="https://img.shields.io/badge/GitHub%20Releases-APK%20v1.2.2-7EE3FF?style=for-the-badge&labelColor=050D22" alt="Descargar APK" height="32">
   </a>
   &nbsp;
   <img src="https://img.shields.io/badge/License-MIT-EDF3FF?style=for-the-badge&labelColor=050D22" alt="MIT">
@@ -20,7 +20,13 @@ Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo 
 
 ![Inicio de MedicalClock](docs/capturas/01-inicio.webp)
 
-## Novedades de la versión 1.2.1
+## Novedades de la versión 1.2.2
+
+- **Cargar pastillero:** botón **CARGAR PASTILLERO** en Inventario para sumar de una vez el stock de **7, 14, 28 o 30 días** según las tomas activas (tomas/día × unidades por toma, redondeado hacia arriba). El diálogo muestra las unidades de cada opción, actualiza la cantidad y el resumen de agotamiento; se confirma con **Guardar inventario**.
+- **Cálculo puro y probado:** `InventoryLogic.pillboxUnits` y `pillboxNewQuantity` (fracciones de comprimido, pautas cada 12 h, días inválidos y stock negativo).
+- **Pruebas:** 34 unitarias JVM (2 nuevas).
+
+### Versión 1.2.1
 
 - **Motivos de salto en Estadísticas:** nueva tarjeta con barras por motivo (**No me lo tomé**, **No lo voy a tomar**, Olvido, Indicación médica, Efectos adversos, Ayuno, Enfermedad, Otro), selector **Total / 30 días / 7 días** y recuento de justificados frente a no justificados.
 - **Resumen para el médico y PDF:** añade el reparto de motivos de salto del periodo.
@@ -99,8 +105,8 @@ Bienvenida (5 pasos): [1](docs/capturas/12-bienvenida-1.webp) · [2](docs/captur
 
 ## Instalar
 1. **Obtainium (recomendado)**: pulsa la insignia de arriba o añade `https://github.com/quick-sigma/MedicalClock` como fuente.
-2. **APK directo**: descarga `MedicalClock-v1.2.1.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
-3. ADB: `adb install -r MedicalClock-v1.2.1.apk`.
+2. **APK directo**: descarga `MedicalClock-v1.2.2.apk` desde [Releases](https://github.com/quick-sigma/MedicalClock/releases/latest).
+3. ADB: `adb install -r MedicalClock-v1.2.2.apk`.
 
 Requisitos: **Android 8.0+** (`minSdk 23`, `targetSdk 35`).
 
@@ -131,7 +137,7 @@ Requisitos: JDK 17, Android SDK 35 y build-tools 35.0.0. El wrapper incluido des
 ```bash
 git clone https://github.com/quick-sigma/MedicalClock.git
 cd MedicalClock
-./gradlew test                       # 32 pruebas unitarias JVM
+./gradlew test                       # 34 pruebas unitarias JVM
 ./gradlew connectedDebugAndroidTest  # 7 pruebas instrumentadas (BD + UI Automator) sobre la app debug
 python3 scripts/e2e_android.py --shots /tmp/e2e_shots   # E2E ADB + UI Automator (solo paquete .debug)
 ./gradlew assembleDebug              # APK debug paralelo
@@ -151,7 +157,7 @@ app/src/main/java/com/quicksigma/medicalclock/
   ui/                       # MainActivity, AlarmEditActivity, InventoryActivity, DoseDialogs, Kit, AnalyticsFragment,
                             # TreatmentDetail/Edit, DoctorSummaryActivity, PdfReport, SettingsActivity, ReliabilityActivity,
                             # RingingActivity, ArmillarySphereView, OnboardingActivity...
-app/src/test/               # 32 pruebas unitarias JVM
+app/src/test/               # 34 pruebas unitarias JVM
 app/src/androidTest/        # 7 pruebas instrumentadas (DB + UI Automator)
 scripts/benchmark.sh        # medición reproducible por ADB
 scripts/e2e_android.py      # automatización E2E (solo build debug)

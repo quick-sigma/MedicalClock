@@ -1,9 +1,12 @@
 package com.quicksigma.medicalclock
 
+import com.quicksigma.medicalclock.data.Alarm
 import com.quicksigma.medicalclock.data.InjectionSites
 import com.quicksigma.medicalclock.data.Inventory
 import com.quicksigma.medicalclock.data.InventoryLogic
 import com.quicksigma.medicalclock.data.MedForm
+import com.quicksigma.medicalclock.data.Schedule
+import com.quicksigma.medicalclock.data.ScheduleType
 import com.quicksigma.medicalclock.data.SkipReasons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +52,35 @@ class InventoryUnitTest {
         assertEquals(8, InjectionSites.ALL.size)
         assertEquals("Muslo izq.", InjectionSites.short("Muslo izquierdo"))
         assertNotNull(InjectionSites.ALL.firstOrNull { it == "Abdomen derecho" })
+    }
+
+    @Test
+    fun pillboxUnitsRoundUpPartialTablets() {
+        val halfDaily = Alarm(
+            id = 1L, treatmentId = 0L, title = "Media tableta", doseLabel = "½",
+            everyHours = 24, startMinute = 480, enabled = true, createdAt = 0L, endedAt = null,
+            scheduleType = ScheduleType.INTERVAL, doseUnits = 0.5,
+        )
+        assertEquals(0.5, InventoryLogic.dailyUsage(listOf(halfDaily)), 0.0001)
+        assertEquals(4.0, InventoryLogic.pillboxUnits(listOf(halfDaily), 7), 0.0001)
+        assertEquals(14.0, InventoryLogic.pillboxNewQuantity(10.0, listOf(halfDaily), 7), 0.0001)
+    }
+
+    @Test
+    fun pillboxUnitsNotEmptyHandlesSchedulesAndInvalidDays() {
+        val twiceDaily = Alarm(
+            id = 2L, treatmentId = 1L, title = "Cada 12 h", doseLabel = "1 comprimido",
+            everyHours = 12, startMinute = 480, enabled = true, createdAt = 0L, endedAt = null,
+            scheduleType = ScheduleType.INTERVAL, doseUnits = 1.0,
+        )
+        assertEquals(2.0, InventoryLogic.dailyUsage(listOf(twiceDaily)), 0.0001)
+        assertEquals(14.0, InventoryLogic.pillboxUnits(listOf(twiceDaily), 7), 0.0001)
+        assertEquals(28.0, InventoryLogic.pillboxUnits(listOf(twiceDaily), 14), 0.0001)
+        assertEquals(0.0, InventoryLogic.pillboxUnits(emptyList(), 7), 0.0001)
+        assertEquals(0.0, InventoryLogic.pillboxUnits(listOf(twiceDaily), 0), 0.0001)
+        assertEquals(0.0, InventoryLogic.pillboxUnits(listOf(twiceDaily), -3), 0.0001)
+        assertEquals(5.0, InventoryLogic.pillboxNewQuantity(5.0, emptyList(), 7), 0.0001)
+        assertEquals(0.0, InventoryLogic.pillboxNewQuantity(-4.0, emptyList(), 7), 0.0001)
     }
 
     @Test

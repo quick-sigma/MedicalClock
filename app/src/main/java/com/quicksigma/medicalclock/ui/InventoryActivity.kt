@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.quicksigma.medicalclock.R
 import com.quicksigma.medicalclock.alarm.InventoryAlerts
 import com.quicksigma.medicalclock.data.Adherence
+import com.quicksigma.medicalclock.data.Alarm
 import com.quicksigma.medicalclock.data.Backup
 import com.quicksigma.medicalclock.data.Db
 import com.quicksigma.medicalclock.data.DbIo
@@ -32,6 +33,7 @@ class InventoryActivity : AppCompatActivity() {
     private var openedAt: Long? = null
     private var photoName = ""
     private var oldPhotoName = ""
+    private var alarmsNow: List<Alarm> = emptyList()
 
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -59,6 +61,7 @@ class InventoryActivity : AppCompatActivity() {
         b.btnSave.setOnClickListener { save() }
         b.btnDelete.setOnClickListener { confirmDelete() }
         b.btnOrder.setOnClickListener { showOrderDialog() }
+        b.btnLoadPillbox.setOnClickListener { showPillboxDialog() }
         b.btnPickPhoto.setOnClickListener { pickPhoto.launch("image/*") }
         b.btnRemovePhoto.setOnClickListener {
             if (photoName.isNotBlank()) {
@@ -95,6 +98,7 @@ class InventoryActivity : AppCompatActivity() {
         }, { (inv, title, alarms) ->
             if (isFinishing) return@run
             existing = inv
+            alarmsNow = alarms
             b.tvTitle.text = title
             val form = InventoryLogic.ownerForm(ownerType, ownerId)
             b.etUnit.hint = MedForm.unit(form)
@@ -180,6 +184,35 @@ class InventoryActivity : AppCompatActivity() {
         }
         if (!alarms.any { it.enabled }) sb.append(" · sin alarmas activas")
         b.tvSummary.text = sb.toString()
+    }
+
+    private fun showPillboxDialog() {
+        val alarms = alarmsNow
+        if (InventoryLogic.dailyUsage(alarms) <= 0.0) {
+            Ui.toast(this, "No hay tomas activas para calcular el pastillero")
+            return
+        }
+        val days = intArrayOf(7, 14, 28, 30)
+        val form = InventoryLogic.ownerForm(ownerType, ownerId)
+        val unit = InventoryLogic.effectiveUnit(existing ?: Inventory(ownerType, ownerId), form)
+        val labels = days.map { d ->
+            val u = InventoryLogic.pillboxUnits(alarms, d)
+            "$d días · +${InventoryLogic.fmtQty(u)} $unit"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Cargar pastillero")
+            .setItems(labels) { _, which ->
+                val d = days[which]
+                val added = InventoryLogic.pillboxUnits(alarms, d)
+                if (added <= 0.0) { Ui.toast(this, "Sin tomas para cargar"); return@setItems }
+                val current = parseNum(b.etQuantity.text?.toString()) ?: 0.0
+                val newQty = InventoryLogic.pillboxNewQuantity(current, alarms, d)
+                b.etQuantity.setText(qtyText(newQty))
+                renderSummary(existing?.copy(quantity = newQty), alarms)
+                Ui.toast(this, "Pastillero: +${InventoryLogic.fmtQty(added)} $unit ($d días). Guarda para aplicar.")
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun pickDate(initial: Long, onPicked: (Long) -> Unit) {
