@@ -1,5 +1,7 @@
 # MedicalClock
 
+[English](README.en.md) · [Portafolio](https://pyramidbuilder-portfolio.pyramidbuilder1.workers.dev/)
+
 **Tu central de tratamiento.** Un reloj-alarma médico 100 % local para Android: diagnósticos, medicamentos con información de referencia, indicaciones y consejos; **pautas de alarma avanzadas**; registro honesto de tomas; inventario, receta y pedido de farmacia; rotación de inyecciones; estadísticas con calendario de calor; **informe PDF nativo**; respaldo ZIP con fotos; widget, mosaico rápido y mucho más.
 
 Gratis, sin suscripciones, sin cuentas, sin publicidad y sin rastreadores. Todo vive solo en tu teléfono.
